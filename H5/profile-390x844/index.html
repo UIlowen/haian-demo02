@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>海安市美丽乡村数字地图 - 个人中心页</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" />
+    <style>
+      :root {
+        --bg: #eef8f2;
+        --panel: #ffffff;
+        --text: #173227;
+        --muted: #6e8679;
+        --green-1: #2fb56d;
+        --green-2: #4fc985;
+        --orange-1: #ff8a33;
+        --line: #dcefe2;
+        --radius: 18px;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+        background:
+          radial-gradient(circle at 85% 10%, rgba(79, 201, 133, 0.2), transparent 35%),
+          radial-gradient(circle at 20% 90%, rgba(255, 138, 51, 0.12), transparent 35%),
+          linear-gradient(180deg, #f7fcf8, #ebf6ef 70%);
+        color: var(--text);
+      }
+
+      .phone {
+        width: 390px;
+        height: 844px;
+        border-radius: 40px;
+        overflow: hidden;
+        background: var(--bg);
+        border: 10px solid #1f2a23;
+        box-shadow: 0 28px 60px rgba(17, 35, 26, 0.35);
+        position: relative;
+      }
+
+      .phone::before {
+        content: "";
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 30px;
+        border-radius: 0 0 16px 16px;
+        background: #1f2a23;
+        z-index: 20;
+      }
+
+      .app {
+        height: 100%;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 90% 8%, rgba(255, 177, 95, 0.22), transparent 24%),
+          radial-gradient(circle at 8% 24%, rgba(79, 201, 133, 0.18), transparent 26%),
+          var(--bg);
+      }
+
+      .panel {
+        height: calc(100% - 76px);
+        padding: 24px 14px 12px;
+        display: grid;
+        gap: 10px;
+        grid-auto-rows: max-content;
+        overflow-y: auto;
+        scrollbar-width: none;
+      }
+
+      .panel::-webkit-scrollbar { display: none; }
+
+      .title {
+        margin-top: 24px;
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .card {
+        background: var(--panel);
+        border-radius: var(--radius);
+        border: 1px solid rgba(47, 181, 109, 0.08);
+        box-shadow: 0 4px 16px rgba(16, 59, 38, 0.05);
+        padding: 12px;
+      }
+
+      .user-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .user-main {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .avatar {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: linear-gradient(140deg, #7fd2a3, #58bd8d);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+        font-weight: 700;
+        border: 2px solid #e9f6ef;
+        overflow: hidden;
+      }
+
+      .avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .name { font-size: 16px; font-weight: 700; }
+      .status { margin-top: 4px; font-size: 12px; color: #648373; }
+
+      .ops {
+        margin-top: 10px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .btn {
+        border: none;
+        border-radius: 999px;
+        padding: 9px 10px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .btn-main { color: #fff; background: linear-gradient(90deg, var(--green-1), var(--green-2)); }
+      .btn-ghost { color: #1d7f51; background: #e8f8ef; }
+      .btn-lite { color: #406655; background: #f2f7f4; }
+
+      .stats {
+        margin-top: 10px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .stat {
+        border: 1px solid #e5efe9;
+        border-radius: 12px;
+        padding: 8px;
+        text-align: center;
+      }
+
+      .stat-link {
+        width: 100%;
+        background: #fff;
+        color: inherit;
+      }
+
+      .stat-num {
+        color: #1c8858;
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .stat-label {
+        margin-top: 4px;
+        color: #6a8478;
+        font-size: 11px;
+      }
+
+      .section-title {
+        font-size: 14px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .menu {
+        margin-top: 8px;
+        display: grid;
+        gap: 8px;
+      }
+
+      .item {
+        width: 100%;
+        border: none;
+        background: #fff;
+        border-radius: 12px;
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        color: #3f5d4f;
+        font-weight: 700;
+        box-shadow: 0 2px 8px rgba(17, 57, 37, 0.04);
+      }
+
+      .item-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .item-ico {
+        width: 28px;
+        height: 28px;
+        border-radius: 9px;
+        background: #eaf5ef;
+        color: #2d8f5e;
+        display: grid;
+        place-items: center;
+        flex: 0 0 28px;
+        font-size: 15px;
+        line-height: 1;
+      }
+
+      .item-ico i {
+        font-size: 15px;
+        display: block;
+      }
+
+      .item-label {
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .arrow {
+        color: #8ca294;
+        font-size: 14px;
+        line-height: 1;
+      }
+
+      .logout-btn {
+        margin-top: 10px;
+        width: 100%;
+        border: 1px solid #f3d9c4;
+        border-radius: 999px;
+        background: #fff4ea;
+        color: #cc6b1d;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 10px 12px;
+      }
+
+      .note {
+        font-size: 11px;
+        color: #6e877a;
+        line-height: 1.45;
+        margin-top: 8px;
+      }
+
+      .bottom-nav {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 76px;
+        background: rgba(255, 255, 255, 0.96);
+        border-top: 1px solid #d9ece0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        z-index: 999;
+        box-shadow: 0 -4px 14px rgba(17, 54, 35, 0.05);
+      }
+
+      .nav-item { text-align: center; font-size: 11px; color: #779282; }
+      .nav-item .ico {
+        display: block;
+        margin: 0 auto 6px;
+        font-size: 16px;
+        color: #7a9486;
+        line-height: 1;
+      }
+      .nav-item .ico i { font-size: 16px; display: block; }
+      .nav-item.active { color: #1f8b59; font-weight: 700; }
+      .nav-item.active .ico { color: #1f8b59; }
+    </style>
+  </head>
+  <body>
+    <div class="phone">
+      <div class="app">
+        <main class="panel">
+          <div class="title">个人中心</div>
+
+          <article class="card">
+            <div class="user-head">
+              <div class="user-main">
+                <div class="avatar" id="profileAvatar">海</div>
+                <div>
+                  <div class="name" id="profileName">未登录用户</div>
+                  <div class="status" id="profileStatus">当前状态：未登录</div>
+                </div>
+              </div>
+            </div>
+            <div class="ops">
+              <button class="btn btn-main" id="loginBtn" data-link="../login-390x844/index.html">去登录</button>
+            </div>
+            <!-- 隐藏收藏景点、收藏商户、浏览记录 -->
+            <!--
+            <div class="stats">
+              <button class="stat stat-link" data-link="../favorites-390x844/index.html?focus=scenic">
+                <div class="stat-num" id="scenicFavCount">0</div>
+                <div class="stat-label">收藏景点</div>
+              </button>
+              <button class="stat stat-link" data-link="../favorites-390x844/index.html?focus=merchant">
+                <div class="stat-num" id="merchantFavCount">0</div>
+                <div class="stat-label">收藏商户</div>
+              </button>
+              <button class="stat stat-link" data-link="../history-390x844/index.html">
+                <div class="stat-num" id="historyCount">0</div>
+                <div class="stat-label">浏览记录</div>
+              </button>
+            </div>
+            -->
+          </article>
+
+          <article class="card">
+            <div class="section-title">信息管理</div>
+            <div class="menu">
+              <button class="item" data-link="../profile-info-390x844/index.html">
+                <span class="item-left">
+                  <span class="item-ico" aria-hidden="true">
+                    <i class="ri-file-list-3-line"></i>
+                  </span>
+                  <span class="item-label">个人资料（昵称/头像）</span>
+                </span>
+                <span class="arrow">›</span>
+              </button>
+              <!-- 隐藏收货地址 -->
+              <!--
+              <button class="item" data-link="../address-manage-390x844/index.html">
+                <span class="item-left">
+                  <span class="item-ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 20s6-5.3 6-10a6 6 0 1 0-12 0c0 4.7 6 10 6 10z"></path>
+                      <circle cx="12" cy="10" r="2.2"></circle>
+                    </svg>
+                  </span>
+                  <span class="item-label">收货地址</span>
+                </span>
+                <span class="arrow">›</span>
+              </button>
+              -->
+              <button class="item" data-link="../favorites-390x844/index.html">
+                <span class="item-left">
+                  <span class="item-ico" aria-hidden="true">
+                    <i class="ri-bookmark-line"></i>
+                  </span>
+                  <span class="item-label">收藏内容</span>
+                </span>
+                <span class="arrow">›</span>
+              </button>
+              <button class="item" data-link="../history-390x844/index.html">
+                <span class="item-left">
+                  <span class="item-ico" aria-hidden="true">
+                    <i class="ri-history-line"></i>
+                  </span>
+                  <span class="item-label">浏览记录</span>
+                </span>
+                <span class="arrow">›</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="section-title">消息通知模块</div>
+            <div class="menu">
+              <button class="item" data-link="../message-center-390x844/index.html">
+                <span class="item-left">
+                  <span class="item-ico" aria-hidden="true">
+                    <i class="ri-mail-line"></i>
+                  </span>
+                  <span class="item-label">消息通知</span>
+                </span>
+                <span class="arrow">›</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="card" id="logoutCard" hidden>
+            <button class="logout-btn" id="logoutBtn" type="button">退出登录</button>
+          </article>
+
+        </main>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item" data-link="../home-map-mode-390x844/index.html">
+          <span class="ico" aria-hidden="true">
+            <i class="ri-home-4-line"></i>
+          </span>
+          首页
+        </div>
+        <div class="nav-item active" data-link="../profile-390x844/index.html">
+          <span class="ico" aria-hidden="true">
+            <i class="ri-user-3-fill"></i>
+          </span>
+          个人中心
+        </div>
+      </div>
+    </div>
+    <script src="../../_shared/feedback.js"></script>
+    <script>
+      const profileName = document.getElementById("profileName");
+      const profileStatus = document.getElementById("profileStatus");
+      const profileAvatar = document.getElementById("profileAvatar");
+      const loginBtn = document.getElementById("loginBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const logoutCard = document.getElementById("logoutCard");
+      const scenicFavCount = document.getElementById("scenicFavCount");
+      const merchantFavCount = document.getElementById("merchantFavCount");
+      const historyCount = document.getElementById("historyCount");
+
+      const FAVORITES_KEY = "ha_favorites";
+      const HISTORY_KEY = "ha_history";
+
+      function isLegacySeedFavorites(list) {
+        if (!Array.isArray(list) || list.length !== 2) return false;
+        const byId = Object.fromEntries(list.map((item) => [item.id, item]));
+        const scenic = byId.scenic_lxh;
+        const merchant = byId.merchant_hghy;
+        if (!scenic || !merchant) return false;
+        if (scenic.type !== "scenic" || merchant.type !== "merchant") return false;
+        if (scenic.link !== "../scenic-detail-390x844/index.html") return false;
+        if (merchant.link !== "../merchant-detail-390x844/index.html") return false;
+        const delta = Math.abs((Number(merchant.savedAt) || 0) - (Number(scenic.savedAt) || 0));
+        return Math.abs(delta - 1800000) < 2500;
+      }
+
+      function isLegacySeedHistory(list) {
+        if (!Array.isArray(list) || list.length !== 2) return false;
+        const byId = Object.fromEntries(list.map((item) => [item.id, item]));
+        const scenic = byId.scenic_lxh;
+        const merchant = byId.merchant_hghy;
+        if (!scenic || !merchant) return false;
+        if (scenic.type !== "scenic" || merchant.type !== "merchant") return false;
+        if (scenic.link !== "../scenic-detail-390x844/index.html") return false;
+        if (merchant.link !== "../merchant-detail-390x844/index.html") return false;
+        const delta = Math.abs((Number(merchant.viewedAt) || 0) - (Number(scenic.viewedAt) || 0));
+        return Math.abs(delta - 1200000) < 2500;
+      }
+
+      function normalizeLegacySeed(key, list) {
+        if (key === FAVORITES_KEY && isLegacySeedFavorites(list)) {
+          localStorage.setItem(FAVORITES_KEY, "[]");
+          return [];
+        }
+        if (key === HISTORY_KEY && isLegacySeedHistory(list)) {
+          localStorage.setItem(HISTORY_KEY, "[]");
+          return [];
+        }
+        return list;
+      }
+
+      function loadList(key, fallback) {
+        try {
+          const value = JSON.parse(localStorage.getItem(key) || "null");
+          if (Array.isArray(value)) return normalizeLegacySeed(key, value);
+          return fallback;
+        } catch (error) {
+          return fallback;
+        }
+      }
+
+      function renderAvatar(name, avatar) {
+        profileAvatar.innerHTML = "";
+        if (avatar) {
+          const img = document.createElement("img");
+          img.src = avatar;
+          img.alt = "头像";
+          profileAvatar.appendChild(img);
+          return;
+        }
+        const text = (name || "海").trim();
+        profileAvatar.textContent = text.slice(0, 1);
+      }
+
+      function renderPage() {
+        const isLogin = localStorage.getItem("ha_login") === "1";
+        const loginType = localStorage.getItem("ha_login_type");
+        const savedName = localStorage.getItem("ha_user_name") || "海安用户";
+        const savedAvatar = localStorage.getItem("ha_user_avatar") || "";
+
+        const favorites = loadList(FAVORITES_KEY, []);
+        const history = loadList(HISTORY_KEY, []);
+
+        const scenicFav = favorites.filter((item) => item.type === "scenic").length;
+        const merchantFav = favorites.filter((item) => item.type === "merchant").length;
+
+        if (scenicFavCount) scenicFavCount.textContent = String(scenicFav);
+        if (merchantFavCount) merchantFavCount.textContent = String(merchantFav);
+        if (historyCount) historyCount.textContent = String(history.length);
+
+        if (isLogin) {
+          profileName.textContent = savedName;
+          profileStatus.textContent = `当前状态：已登录（${loginType === "wechat" ? "微信授权" : "手机号"}）`;
+          loginBtn.hidden = true;
+          logoutCard.hidden = false;
+        } else {
+          profileName.textContent = "未登录用户";
+          profileStatus.textContent = "当前状态：未登录";
+          loginBtn.hidden = false;
+          loginBtn.textContent = "去登录";
+          logoutCard.hidden = true;
+        }
+
+        renderAvatar(profileName.textContent, savedAvatar);
+      }
+
+      document.addEventListener("click", (event) => {
+        const target = event.target.closest("[data-link]");
+        if (target) {
+          if (target.id === "loginBtn") {
+            location.href = "../login-390x844/index.html?from=" + encodeURIComponent(location.href);
+            return;
+          }
+          location.href = target.dataset.link;
+          return;
+        }
+
+        if (event.target === logoutBtn) {
+          localStorage.removeItem("ha_login");
+          localStorage.removeItem("ha_login_type");
+          localStorage.removeItem("ha_login_at");
+          localStorage.removeItem("ha_user_name");
+          localStorage.removeItem("ha_user_avatar");
+          localStorage.removeItem("ha_user_mobile");
+          miniToast("已退出登录（Demo）");
+          renderPage();
+        }
+      });
+
+      renderPage();
+    </script>
+  </body>
+</html>

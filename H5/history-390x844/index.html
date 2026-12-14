@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>海安市美丽乡村数字地图 - 浏览记录页</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" />
+    <style>
+      :root {
+        --bg: #eef8f2;
+        --panel: #ffffff;
+        --text: #173227;
+        --green-1: #2fb56d;
+        --green-2: #4fc985;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: linear-gradient(180deg, #f7fcf8, #ebf6ef 70%);
+      }
+
+      .phone {
+        width: 390px;
+        height: 844px;
+        border-radius: 40px;
+        overflow: hidden;
+        background: var(--bg);
+        border: 10px solid #1f2a23;
+        position: relative;
+        box-shadow: 0 28px 60px rgba(17, 35, 26, 0.35);
+      }
+
+      .phone::before {
+        content: "";
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 30px;
+        border-radius: 0 0 16px 16px;
+        background: #1f2a23;
+        z-index: 20;
+      }
+
+      .app {
+        height: 100%;
+        padding: 48px 14px 14px;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .back {
+        width: 34px;
+        height: 34px;
+        border: none;
+        border-radius: 50%;
+        background: #fff;
+      }
+
+      .title {
+        font-size: 19px;
+        font-weight: 700;
+        color: #173227;
+      }
+
+      .tool {
+        margin-left: auto;
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        font-size: 13px;
+        font-weight: 500;
+        color: #e04545;
+        background: none;
+      }
+
+      .tool:active {
+        color: #c93636;
+      }
+
+      .list {
+        min-height: 0;
+        overflow: auto;
+        display: grid;
+        grid-auto-rows: max-content;
+        align-content: start;
+        gap: 10px;
+        scrollbar-width: none;
+      }
+
+      .list::-webkit-scrollbar { display: none; }
+
+      .item {
+        background: var(--panel);
+        border: 1px solid rgba(47, 181, 109, 0.1);
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(16, 59, 38, 0.05);
+        padding: 10px;
+        display: grid;
+        grid-template-columns: 108px minmax(0, 1fr);
+        gap: 10px;
+        align-items: stretch;
+        position: relative;
+        cursor: pointer;
+        transition: box-shadow 0.15s;
+      }
+
+      .item:active {
+        box-shadow: 0 1px 4px rgba(16, 59, 38, 0.1);
+      }
+
+      .remove-icon {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 2;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: none;
+        background: none;
+        color: #6f877b;
+        font-size: 16px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+      }
+
+      .remove-icon:active {
+        color: #cd6a1c;
+      }
+
+      .thumb {
+        height: 100px;
+        min-height: 100px;
+        border-radius: 10px;
+        background-size: cover;
+        background-position: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .thumb::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(170deg, rgba(255, 255, 255, 0.24), transparent 62%);
+      }
+
+      .item-main {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+      }
+
+      .item-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        min-width: 0;
+        padding-right: 26px;
+      }
+
+      .item-title {
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+      }
+
+      .item-rating {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #e67617;
+        background: #fff4e8;
+        padding: 2px 6px;
+        border-radius: 999px;
+        line-height: 1.1;
+      }
+
+      .item-rating--empty {
+        color: #7b9386;
+        background: #f1f6f3;
+        font-weight: 600;
+      }
+
+      .item-rating i {
+        font-size: 11px;
+        color: #ff8a33;
+      }
+
+      .item-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 6px;
+      }
+
+      .item-tag {
+        display: inline-flex;
+        align-items: center;
+        font-size: 10px;
+        font-weight: 600;
+        padding: 2px 6px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      .item-tag--feature {
+        color: #20794d;
+        background: #eefaf3;
+        border: 1px solid #ccebd9;
+      }
+
+      .item-extra-line {
+        margin-top: 5px;
+        font-size: 11px;
+        line-height: 1.35;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .item-signature {
+        color: #235c40;
+        font-weight: 600;
+      }
+
+      .item-review {
+        color: #7b9386;
+      }
+
+      .item-distance-row {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        margin-top: 6px;
+      }
+
+      .item-address-row {
+        display: flex;
+        align-items: center;
+        margin-top: auto;
+        padding-top: 6px;
+        min-width: 0;
+      }
+
+      .item-address {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+        flex: 1;
+        font-size: 11px;
+        color: #789587;
+      }
+
+      .item-address i {
+        color: #8ca79a;
+        font-size: 12px;
+        flex-shrink: 0;
+      }
+
+      .item-address span {
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .item-distance {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        font-size: 10px;
+        font-weight: 600;
+        color: #1a5c8a;
+        background: #deedf8;
+        padding: 2px 6px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      .rows {
+        display: grid;
+        grid-auto-rows: max-content;
+        align-content: start;
+        gap: 8px;
+      }
+
+      .empty {
+        margin-top: 8px;
+        border: 1px dashed #d6e6dd;
+        border-radius: 12px;
+        padding: 12px;
+        text-align: center;
+        font-size: 11px;
+        color: #779186;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="phone">
+      <main class="app">
+        <header class="top">
+          <button class="back" data-link="../profile-390x844/index.html">←</button>
+          <div class="title">浏览记录</div>
+          <button class="tool" id="clearHistory" type="button">一键清空</button>
+        </header>
+
+        <section class="list" id="historyList"></section>
+      </main>
+    </div>
+
+      <script src="../../_shared/feedback.js"></script>
+      <script src="../../_shared/poi-fields.js"></script>
+      <script src="../../_shared/poi-ratings.js"></script>
+      <script>
+      const HISTORY_KEY = "ha_history";
+      const historyList = document.getElementById("historyList");
+      const clearHistoryBtn = document.getElementById("clearHistory");
+
+      const BASE_POI_MAP = {
+        s1: { type: "游玩", distance: 2.1, address: "曲塘镇江桥村八组", tags: ["亲子游", "稻田观光"], signature: ["千亩稻田栈道", "亲子农耕体验", "稻香观景塔"], reviewSummary: "万亩稻浪与水乡栈道相映，非常适合周末亲子打卡。" },
+        s2: { type: "游玩", distance: 5.4, address: "李堡镇老坝港闸口东侧", tags: ["水乡慢行", "日落打卡"], signature: ["滨水木栈道", "古闸口观潮", "日落摄影点"], reviewSummary: "傍晚微风拂面，沿着水乡木栈道散步特别惬意。" },
+        s3: { type: "游玩", distance: 8.7, address: "雅周镇盐运河畔", tags: ["历史研学", "盐运遗风"], signature: ["古盐仓遗址", "盐运史料馆", "非遗拓印体验"], reviewSummary: "历史底蕴深厚，讲解细致，带孩子研学很有收获。" },
+        s4: { type: "游玩", distance: 6.2, address: "墩头镇幸福河沿岸", tags: ["生态观鸟", "湿地摄影"], signature: ["白鹭观鸟台", "芦苇荡科普线", "生态望远镜租借"], reviewSummary: "生态环境极佳，清晨能看到成群白鹭掠过水面。" },
+        s5: { type: "游玩", distance: 4.8, address: "白甸镇刘西村荷塘段", tags: ["赏荷骑行", "乡村慢游"], signature: ["十里荷塘骑行", "荷花摄影亭", "采莲舟体验"], reviewSummary: "夏秋荷塘连片盛开，骑行步道平坦舒适。" },
+        s6: { type: "游玩", distance: 7.3, address: "南莫镇古街中段18号", tags: ["红色旅游", "老街记忆"], signature: ["青砖老街漫步", "红色记忆展厅", "老手艺活态展示"], reviewSummary: "保留了原汁原味的老街风貌与红色故事，静谧耐逛。" },
+        s7: { type: "游玩", distance: 1.9, address: "海安街道通榆河风光带", tags: ["夜游灯光", "花鼓演艺"], signature: ["通榆河光影秀", "水岸花鼓快闪", "画舫夜游"], reviewSummary: "夜景灯光璀璨夺目，偶遇海安花鼓表演太惊艳了。" },
+        s8: { type: "游玩", distance: 3.6, address: "曲塘镇双新村农庄路", tags: ["亲子游", "农事研学"], signature: ["插秧割稻体验", "传统水车互动", "土灶野炊"], reviewSummary: "农事体验项目丰富，小朋友玩得不亦乐乎。" },
+        s9: { type: "游玩", distance: 10.3, address: "李堡镇老坝港码头", tags: ["画舫游船", "滩涂风光"], signature: ["湿地生态游船", "滩涂赶海科普", "河鲜观景码头"], reviewSummary: "乘船穿行湿地水道，视野开阔，导游风趣专业。" },
+        s10: { type: "游玩", distance: 4.6, address: "曲塘镇万庄村果园路", tags: ["果蔬采摘", "田园亲子"], signature: ["四季鲜果采摘", "有机蔬菜大棚", "果园萌宠互动"], reviewSummary: "现摘草莓和梨子清甜多汁，老板热情实在。" },
+        m1: { type: "美食", distance: 1.4, address: "海安街道人民中路52号", tags: ["非遗主题", "地道河鲜"], signature: ["红烧河豚", "花鼓宴双人套餐", "江海米酒炖鸡"], reviewSummary: "菜品新鲜地道，花鼓主题氛围足，家庭聚餐首选。" },
+        m2: { type: "美食", distance: 2.4, address: "曲塘镇中心街26号", tags: ["百年早茶", "手作点心"], signature: ["蟹黄汤包", "烫干丝", "鱼汤面"], reviewSummary: "汤包皮薄汁鲜，清晨来一碗鱼汤面幸福感拉满。" },
+        m3: { type: "美食", distance: 1.1, address: "海安街道青年路33号", tags: ["江海轻食", "精致简餐"], signature: ["海鲜时蔬沙拉", "文蛤蒸蛋套餐", "低卡紫菜饭团"], reviewSummary: "食材新鲜清爽不油腻，年轻游客和白领都很喜欢。" },
+        m4: { type: "美食", distance: 5.8, address: "李堡镇海滨路18号", tags: ["码头直供", "现捞现做"], signature: ["清蒸梅童鱼", "红烧昂刺鱼", "紫菜河虾煲"], reviewSummary: "河鲜海味都是当日码头直供，鲜掉眉毛性价比高。" },
+        m5: { type: "购物", distance: 3.2, address: "曲塘镇文化街12号", tags: ["古法酿造", "伴手礼"], signature: ["古法江海米酒", "花鼓文创礼盒", "桂花甜酒酿"], reviewSummary: "米酒醇香回甘，文创礼盒包装精美很适合送人。" },
+        m6: { type: "购物", distance: 5.1, address: "白甸镇农贸市场旁", tags: ["地理标志", "新米直供"], signature: ["海安软米礼袋", "现磨米粉", "生态鸭蛋"], reviewSummary: "当季新米煮出来满屋飘香，口感软糯有嚼劲。" },
+        m7: { type: "购物", distance: 1.8, address: "海安街道中坝南路88号", tags: ["一站购齐", "农旅优选"], signature: ["海安桑果糕", "海安大米", "麻虾酱"], reviewSummary: "本地农特产品类齐全价格公道，支持全国快递。" },
+        m8: { type: "购物", distance: 7.2, address: "雅周镇农创路6号", tags: ["手工手作", "乡村好物"], signature: ["手工挂面", "土榨菜籽油", "腌渍萝卜干"], reviewSummary: "纯手工古法制作，能现场看到晾晒与压榨过程。" },
+        m9: { type: "住宿", distance: 9.5, address: "角斜镇滨湖路8号", tags: ["临湖观景", "静谧禅意"], signature: ["乡村温泉", "临湖露台下午茶", "农家早餐定制"], reviewSummary: "推窗见湖心旷神怡，管家服务贴心周到。" },
+        m10: { type: "住宿", distance: 6.8, address: "雅周镇水巷路15号", tags: ["水乡院落", "非遗文化"], signature: ["花鼓文化主题房", "庭院围炉煮茶", "水乡汉服体验"], reviewSummary: "白墙黛瓦小院很有韵味，晚上听水声入眠很放松。" },
+        m11: { type: "住宿", distance: 8.2, address: "南莫镇里巷7号", tags: ["古巷静居", "高性价比"], signature: ["古街早茶代购", "私享天井茶室", "亲子绘本角"], reviewSummary: "藏在古巷里的宝藏小院，干净整洁性价比很高。" },
+        m12: { type: "住宿", distance: 6.5, address: "墩头镇湖景路22号", tags: ["湿地湖景", "垂钓休闲"], signature: ["湖畔垂钓平台", "湿地观鸟向导", "现炖湖鱼晚餐"], reviewSummary: "紧邻观鸟湿地，清晨看湖景喝茶非常治愈。" }
+      };
+
+      function canonicalId(id) {
+        if (id === "scenic_lxh") return "s1";
+        if (id === "merchant_hghy") return "m1";
+        return id;
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function safeCssUrl(url) {
+        return escapeHtml(String(url || "").replace(/['"()\\\n\r]/g, ""));
+      }
+
+      function loadPoiOverrides() {
+        try {
+          const raw = localStorage.getItem("ha_poi_overrides");
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+        } catch (error) {
+          return {};
+        }
+      }
+
+      function isLegacySeedHistory(list) {
+        if (!Array.isArray(list) || list.length !== 2) return false;
+        const byId = Object.fromEntries(list.map((item) => [item.id, item]));
+        const scenic = byId.scenic_lxh;
+        const merchant = byId.merchant_hghy;
+        if (!scenic || !merchant) return false;
+        if (scenic.type !== "scenic" || merchant.type !== "merchant") return false;
+        if (scenic.link !== "../scenic-detail-390x844/index.html") return false;
+        if (merchant.link !== "../merchant-detail-390x844/index.html") return false;
+        const delta = Math.abs((Number(merchant.viewedAt) || 0) - (Number(scenic.viewedAt) || 0));
+        return Math.abs(delta - 1200000) < 2500;
+      }
+
+      function loadHistory() {
+        try {
+          const value = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+          if (!Array.isArray(value)) return [];
+          if (isLegacySeedHistory(value)) {
+            localStorage.setItem(HISTORY_KEY, "[]");
+            return [];
+          }
+          return value;
+        } catch (error) {
+          return [];
+        }
+      }
+
+      function saveHistory(list) {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+      }
+
+      function getThumb(item) {
+        if (item.thumb) return item.thumb;
+        return item.type === "scenic"
+          ? "https://picsum.photos/id/1011/800/600"
+          : "https://picsum.photos/id/431/800/600";
+      }
+
+      function parsePayloadFromLink(link) {
+        if (!link || typeof link !== "string") return {};
+        const index = link.indexOf("?");
+        if (index === -1) return {};
+        const params = new URLSearchParams(link.slice(index + 1));
+        return {
+          distance: params.get("distance") || "",
+          address: params.get("address") || "",
+          bizType: params.get("bizType") || "",
+          tags: params.get("tags") || "",
+          signature: params.get("signature") || "",
+          reviewSummary: params.get("reviewSummary") || ""
+        };
+      }
+
+      function signaturePrefix(bizType) {
+        const label = PoiFields.labels && PoiFields.labels[bizType];
+        return `${label || "招牌推荐"}：`;
+      }
+
+      function toDisplayItem(item, overrides) {
+        const cid = canonicalId(item.id);
+        const base = BASE_POI_MAP[cid] || {};
+        const ov = (overrides && overrides[cid]) || {};
+        const payload = parsePayloadFromLink(item.link);
+        const isScenic = item.type === "scenic" || (ov.type || payload.bizType || base.type) === "游玩";
+        const bizType = ov.type || payload.bizType || item.bizType || base.type || (isScenic ? "游玩" : "");
+        const distanceRaw = ov.distance ?? (item.distance || payload.distance || base.distance);
+        const distanceVal = Number(distanceRaw);
+        const distance = Number.isFinite(distanceVal) && distanceVal > 0 ? distanceVal : null;
+        const address = ov.address || item.address || payload.address || base.address || "";
+        const tags = ov.tags != null
+          ? PoiFields.tags(ov.tags)
+          : (payload.tags ? PoiFields.tags(payload.tags) : PoiFields.tags(base.tags || []));
+        const signature = ov.signature != null
+          ? PoiFields.names(ov.signature)
+          : (payload.signature ? PoiFields.names(payload.signature) : PoiFields.names(item.signature || base.signature || []));
+        const reviewSummary = ov.reviewSummary || payload.reviewSummary || item.reviewSummary || base.reviewSummary || "";
+        return {
+          id: item.id,
+          type: item.type,
+          isScenic,
+          name: ov.name || item.name || "未命名",
+          link: item.link || "#",
+          thumb: ov.thumb || getThumb(item),
+          bizType,
+          distance,
+          rating: item.rating,
+          address,
+          tags,
+          signature,
+          reviewSummary
+        };
+      }
+
+      function buildItemLink(link) {
+        if (!link || link === "#") return "#";
+        const glue = link.includes("?") ? "&" : "?";
+        return `${link}${glue}from=${encodeURIComponent(location.href)}`;
+      }
+
+      function renderRows(rows) {
+        if (!rows.length) {
+          return '<div class="empty">暂无浏览记录，访问景点或商户详情页后会自动记录。</div>';
+        }
+
+        const overrides = loadPoiOverrides();
+        return `
+          <div class="rows">
+            ${PoiRatings.attach(rows, overrides).map((raw) => {
+              const item = toDisplayItem(raw, overrides);
+              const ratingHtml = item.rating == null
+                ? '<span class="item-rating item-rating--empty">暂无评分</span>'
+                : `<span class="item-rating"><i class="ri-star-fill"></i>${Number(item.rating).toFixed(1)}</span>`;
+              let bodyExtra = "";
+              if (item.isScenic) {
+                const tagsHtml = item.tags.slice(0, 3)
+                  .map((t) => `<span class="item-tag item-tag--feature">${escapeHtml(t)}</span>`)
+                  .join("");
+                if (tagsHtml) bodyExtra = `<div class="item-tags">${tagsHtml}</div>`;
+              } else {
+                const sigText = item.signature.slice(0, 2).join(" · ");
+                bodyExtra =
+                  `${sigText ? `<div class="item-extra-line item-signature">${escapeHtml(signaturePrefix(item.bizType))}${escapeHtml(sigText)}</div>` : ""}` +
+                  `${item.reviewSummary ? `<div class="item-extra-line item-review">“${escapeHtml(item.reviewSummary)}”</div>` : ""}`;
+              }
+              return `
+              <article class="item" data-link="${escapeHtml(buildItemLink(item.link))}">
+                <button class="remove-icon" data-action="remove" data-id="${escapeHtml(item.id)}" data-type="${escapeHtml(item.type)}"><i class="ri-close-line"></i></button>
+                <div class="thumb" style="background-image:url('${safeCssUrl(item.thumb)}')"></div>
+                <div class="item-main">
+                  <div class="item-title-row">
+                    <div class="item-title">${escapeHtml(item.name)}</div>
+                    ${ratingHtml}
+                  </div>
+                  ${bodyExtra}
+                  ${item.distance !== null ? `<div class="item-distance-row"><span class="item-distance">${item.distance.toFixed(1)}km</span></div>` : ""}
+                  <div class="item-address-row">
+                    <div class="item-address"><i class="ri-map-pin-line"></i><span>${escapeHtml(item.address || "--")}</span></div>
+                  </div>
+                </div>
+              </article>
+            `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      function renderList() {
+        const list = loadHistory().sort((a, b) => (b.viewedAt || 0) - (a.viewedAt || 0));
+        historyList.innerHTML = renderRows(list);
+      }
+
+      document.addEventListener("click", (event) => {
+        if (event.target === clearHistoryBtn || clearHistoryBtn.contains(event.target)) {
+          miniConfirm("确认清空浏览记录？", () => {
+            saveHistory([]);
+            renderList();
+            miniToast("浏览记录已清空");
+          });
+          return;
+        }
+
+        const removeBtn = event.target.closest("[data-action='remove']");
+        if (removeBtn) {
+          event.stopPropagation();
+          const history = loadHistory();
+          const next = history.filter(
+            (item) => !(item.id === removeBtn.dataset.id && item.type === removeBtn.dataset.type)
+          );
+          saveHistory(next);
+          renderList();
+          miniToast("已删除该条记录");
+          return;
+        }
+
+        const link = event.target.closest("[data-link]");
+        if (link && !link.classList.contains("item")) {
+          location.href = link.dataset.link;
+          return;
+        }
+
+        const card = event.target.closest(".item[data-link]");
+        if (card) {
+          location.href = card.dataset.link;
+        }
+      });
+
+      PoiRatings.onChange(renderList);
+      renderList();
+    </script>
+  </body>
+</html>

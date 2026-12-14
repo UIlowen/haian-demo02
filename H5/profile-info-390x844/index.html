@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>海安市美丽乡村数字地图 - 个人资料页</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" />
+    <style>
+      :root {
+        --bg: #eef8f2;
+        --panel: #ffffff;
+        --text: #173227;
+        --green-1: #2fb56d;
+        --green-2: #4fc985;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: linear-gradient(180deg, #f7fcf8, #ebf6ef 70%);
+      }
+
+      .phone {
+        width: 390px;
+        height: 844px;
+        border-radius: 40px;
+        overflow: hidden;
+        background: var(--bg);
+        border: 10px solid #1f2a23;
+        position: relative;
+        box-shadow: 0 28px 60px rgba(17, 35, 26, 0.35);
+      }
+
+      .phone::before {
+        content: "";
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 30px;
+        border-radius: 0 0 16px 16px;
+        background: #1f2a23;
+        z-index: 20;
+      }
+
+      .app {
+        height: 100%;
+        padding: 48px 14px 14px;
+        display: grid;
+        gap: 10px;
+        align-content: start;
+      }
+
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .back {
+        width: 34px;
+        height: 34px;
+        border: none;
+        border-radius: 50%;
+        background: #fff;
+      }
+
+      .title {
+        font-size: 19px;
+        font-weight: 700;
+        color: #173227;
+      }
+
+      .card {
+        background: #fff;
+        border: 1px solid #e3eee7;
+        border-radius: 16px;
+        padding: 12px;
+        box-shadow: 0 4px 16px rgba(16, 59, 38, 0.05);
+      }
+
+      .label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #4f6d5f;
+      }
+
+      .field {
+        margin-top: 6px;
+        height: 40px;
+        border: 1px solid #dce8e1;
+        border-radius: 10px;
+        background: #f6f9f7;
+        padding: 0 12px;
+        width: 100%;
+      }
+
+      .verify-row {
+        margin-top: 8px;
+        display: grid;
+        grid-template-columns: 1fr 108px;
+        gap: 8px;
+      }
+
+      .verify-row.hidden {
+        display: none;
+      }
+
+      .mobile-main-row {
+        margin-top: 6px;
+        display: grid;
+        grid-template-columns: 1fr 72px;
+        gap: 8px;
+      }
+
+      .mobile-main-row .field {
+        margin-top: 0;
+      }
+
+      .edit-mobile-btn {
+        border: none;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #1f8b59;
+        background: #e8f8ef;
+      }
+
+      .code-btn {
+        border: none;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #1f8b59;
+        background: #e8f8ef;
+      }
+
+      .code-btn:disabled {
+        color: #7ca892;
+        background: #eff5f1;
+      }
+
+      .avatar-editor {
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .avatar {
+        width: 64px;
+        height: 64px;
+        position: relative;
+        border-radius: 50%;
+        background: linear-gradient(140deg, #7fd2a3, #58bd8d);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 24px;
+        font-weight: 700;
+        overflow: hidden;
+        border: 2px solid #e9f6ef;
+        cursor: pointer;
+      }
+
+      .avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .avatar-camera {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: rgba(22, 59, 41, 0.78);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        pointer-events: none;
+      }
+
+      .picker {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .btn {
+        margin-top: 12px;
+        width: 100%;
+        border: none;
+        border-radius: 999px;
+        padding: 11px 12px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(90deg, var(--green-1), var(--green-2));
+      }
+
+      .tip {
+        margin-top: 8px;
+        font-size: 11px;
+        color: #6d8779;
+      }
+
+      .reset-avatar-btn {
+        margin-top: 0;
+        flex: 1;
+        background: #e8f8ef;
+        color: #1d7f51;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="phone">
+      <main class="app">
+        <header class="top">
+          <button class="back" data-link="../profile-390x844/index.html">←</button>
+          <div class="title">个人资料</div>
+        </header>
+
+        <article class="card">
+          <div class="label">头像</div>
+          <div class="avatar-editor">
+            <div class="avatar" id="avatarPreview">
+              海
+              <span class="avatar-camera" aria-hidden="true"><i class="ri-camera-line"></i></span>
+            </div>
+            <input class="picker" id="avatarFile" type="file" accept="image/*" />
+            <button class="btn reset-avatar-btn" id="resetAvatar" type="button">恢复默认头像</button>
+          </div>
+
+          <div class="label" style="margin-top: 12px">昵称</div>
+          <input id="name" class="field" placeholder="请输入昵称" />
+
+          <div class="label" style="margin-top: 10px">手机号</div>
+          <div class="mobile-main-row">
+            <input id="mobile" class="field" placeholder="未绑定手机号" />
+            <button class="edit-mobile-btn" id="editMobileBtn" type="button">修改</button>
+          </div>
+          <div class="verify-row hidden" id="mobileVerifyRow">
+            <input id="mobileCode" class="field" style="margin-top:0" placeholder="请输入验证码" />
+            <button class="code-btn" id="sendMobileCode" type="button">获取验证码</button>
+          </div>
+
+          <button id="save" class="btn" type="button">保存资料</button>
+          <div class="tip">支持昵称和头像编辑，手机号字段默认回显登录手机号。</div>
+        </article>
+      </main>
+    </div>
+
+    <script src="../../_shared/feedback.js"></script>
+    <script>
+      const nameInput = document.getElementById("name");
+      const mobileInput = document.getElementById("mobile");
+      const mobileCodeInput = document.getElementById("mobileCode");
+      const editMobileBtn = document.getElementById("editMobileBtn");
+      const mobileVerifyRow = document.getElementById("mobileVerifyRow");
+      const avatarPreview = document.getElementById("avatarPreview");
+      const avatarFile = document.getElementById("avatarFile");
+      const resetAvatarBtn = document.getElementById("resetAvatar");
+      const saveBtn = document.getElementById("save");
+      const sendMobileCodeBtn = document.getElementById("sendMobileCode");
+
+      let currentAvatar = localStorage.getItem("ha_user_avatar") || "";
+      let originalMobile = "";
+      let sentCode = "";
+      let sentTargetMobile = "";
+      let countdown = 0;
+      let countdownTimer = null;
+      let mobileEditEnabled = false;
+
+      function renderAvatar() {
+        avatarPreview.innerHTML = "";
+        if (currentAvatar) {
+          const img = document.createElement("img");
+          img.src = currentAvatar;
+          img.alt = "头像";
+          avatarPreview.appendChild(img);
+        } else {
+          const text = (nameInput.value.trim() || "海").slice(0, 1);
+          avatarPreview.textContent = text;
+        }
+
+        const camera = document.createElement("span");
+        camera.className = "avatar-camera";
+        camera.setAttribute("aria-hidden", "true");
+        camera.innerHTML = '<i class="ri-camera-line"></i>';
+        avatarPreview.appendChild(camera);
+      }
+
+      function initProfile() {
+        const isLogin = localStorage.getItem("ha_login") === "1";
+        if (!isLogin) {
+          miniToast("请先登录后再编辑资料");
+          setTimeout(() => {
+            location.href = "../login-390x844/index.html";
+          }, 520);
+          return;
+        }
+        nameInput.value = localStorage.getItem("ha_user_name") || "海安用户";
+        originalMobile = (localStorage.getItem("ha_user_mobile") || "").trim();
+        mobileInput.value = originalMobile;
+        mobileInput.readOnly = true;
+        mobileVerifyRow.classList.add("hidden");
+        mobileEditEnabled = false;
+        renderAvatar();
+      }
+
+      function normalizedMobile() {
+        return mobileInput.value.trim();
+      }
+
+      function isValidMobile(value) {
+        return /^1\d{10}$/.test(value);
+      }
+
+      function startCodeCountdown() {
+        countdown = 60;
+        sendMobileCodeBtn.disabled = true;
+        sendMobileCodeBtn.textContent = `${countdown}s`;
+        if (countdownTimer) clearInterval(countdownTimer);
+        countdownTimer = setInterval(() => {
+          countdown -= 1;
+          if (countdown <= 0) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+            sendMobileCodeBtn.disabled = false;
+            sendMobileCodeBtn.textContent = "获取验证码";
+            return;
+          }
+          sendMobileCodeBtn.textContent = `${countdown}s`;
+        }, 1000);
+      }
+
+      function resetCodeState() {
+        sentCode = "";
+        sentTargetMobile = "";
+        mobileCodeInput.value = "";
+      }
+
+      function enableMobileEdit() {
+        if (mobileEditEnabled) return;
+        mobileEditEnabled = true;
+        mobileInput.readOnly = false;
+        mobileVerifyRow.classList.remove("hidden");
+        mobileInput.focus();
+      }
+
+      avatarFile.addEventListener("change", () => {
+        const file = avatarFile.files && avatarFile.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          currentAvatar = String(reader.result || "");
+          renderAvatar();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      nameInput.addEventListener("input", renderAvatar);
+      mobileInput.addEventListener("input", () => {
+        const current = normalizedMobile();
+        if (current !== sentTargetMobile) {
+          resetCodeState();
+        }
+      });
+
+      document.addEventListener("click", (event) => {
+        const link = event.target.closest("[data-link]");
+        if (link) {
+          location.href = link.dataset.link;
+          return;
+        }
+
+        if (event.target === avatarPreview || avatarPreview.contains(event.target)) {
+          avatarFile.click();
+          return;
+        }
+
+        if (event.target === resetAvatarBtn) {
+          currentAvatar = "";
+          avatarFile.value = "";
+          renderAvatar();
+          return;
+        }
+
+        if (event.target === editMobileBtn) {
+          enableMobileEdit();
+          return;
+        }
+
+        if (event.target === sendMobileCodeBtn) {
+          if (!mobileEditEnabled) {
+            miniToast("请先点击修改手机号");
+            return;
+          }
+          const mobile = normalizedMobile();
+          if (!isValidMobile(mobile)) {
+            miniToast("请输入正确手机号");
+            return;
+          }
+          sentCode = String(Math.floor(100000 + Math.random() * 900000));
+          sentTargetMobile = mobile;
+          mobileCodeInput.value = "";
+          miniToast(`验证码 ${sentCode}（Demo）`);
+          startCodeCountdown();
+          return;
+        }
+
+        if (event.target === saveBtn) {
+          const name = nameInput.value.trim();
+          if (!name) {
+            miniToast("请输入昵称");
+            return;
+          }
+          const newMobile = normalizedMobile();
+          const mobileChanged = newMobile !== originalMobile;
+          if (mobileChanged) {
+            if (!mobileEditEnabled) {
+              miniToast("请先点击修改手机号");
+              return;
+            }
+            if (!isValidMobile(newMobile)) {
+              miniToast("请输入正确手机号");
+              return;
+            }
+            if (!sentCode || sentTargetMobile !== newMobile) {
+              miniToast("请先获取验证码");
+              return;
+            }
+            if (mobileCodeInput.value.trim() !== sentCode) {
+              miniToast("验证码不正确");
+              return;
+            }
+          }
+
+          localStorage.setItem("ha_user_name", name);
+          localStorage.setItem("ha_user_avatar", currentAvatar);
+          localStorage.setItem("ha_user_mobile", newMobile);
+          originalMobile = newMobile;
+          resetCodeState();
+          miniToast("个人信息已保存（Demo）");
+          setTimeout(() => {
+            location.href = "../profile-390x844/index.html";
+          }, 420);
+        }
+      });
+
+      initProfile();
+    </script>
+  </body>
+</html>

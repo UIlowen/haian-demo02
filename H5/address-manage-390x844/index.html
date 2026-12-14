@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>海安市美丽乡村数字地图 - 地址管理页</title>
+    <style>
+      :root {
+        --bg: #eef8f2;
+        --text: #173227;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: linear-gradient(180deg, #f7fcf8, #ebf6ef 70%);
+      }
+
+      .phone {
+        width: 390px;
+        height: 844px;
+        border-radius: 40px;
+        overflow: hidden;
+        background: var(--bg);
+        border: 10px solid #1f2a23;
+        position: relative;
+        box-shadow: 0 28px 60px rgba(17, 35, 26, 0.35);
+      }
+
+      .phone::before {
+        content: "";
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 30px;
+        border-radius: 0 0 16px 16px;
+        background: #1f2a23;
+        z-index: 20;
+      }
+
+      .app {
+        height: 100%;
+        padding: 48px 14px 14px;
+        display: grid;
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
+        gap: 10px;
+      }
+
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .back {
+        width: 34px;
+        height: 34px;
+        border: none;
+        border-radius: 50%;
+        background: #fff;
+      }
+
+      .title {
+        font-size: 19px;
+        font-weight: 700;
+        color: #173227;
+      }
+
+      .summary {
+        background: #fff;
+        border: 1px solid #e3eee7;
+        border-radius: 14px;
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .sum-main {
+        min-width: 0;
+      }
+
+      .sum-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #385d4d;
+      }
+
+      .sum-meta {
+        margin-top: 4px;
+        font-size: 11px;
+        color: #6f877b;
+      }
+
+      .sum-btn {
+        border: none;
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #1f8b59;
+        background: #e8f8ef;
+        flex-shrink: 0;
+      }
+
+      .list {
+        min-height: 0;
+        overflow: auto;
+        display: grid;
+        grid-auto-rows: max-content;
+        align-content: start;
+        gap: 8px;
+        scrollbar-width: none;
+      }
+
+      .list::-webkit-scrollbar { display: none; }
+
+      .row {
+        background: #fff;
+        border: 1px solid #e3eee7;
+        border-radius: 14px;
+        padding: 12px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: start;
+      }
+
+      .row-main { min-width: 0; }
+
+      .name-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .name {
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .phone-num {
+        font-size: 11px;
+        color: #6a8478;
+      }
+
+      .tag {
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+        color: #1c8757;
+        background: #eaf8f1;
+      }
+
+      .addr {
+        margin-top: 6px;
+        font-size: 12px;
+        color: #5f7f6e;
+        line-height: 1.45;
+        word-break: break-all;
+      }
+
+      .actions {
+        display: grid;
+        gap: 6px;
+        align-content: start;
+      }
+
+      .tool {
+        border: none;
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: 10px;
+        font-weight: 700;
+      }
+
+      .tool.default { color: #1f8b59; background: #e8f8ef; }
+      .tool.del { color: #cd6a1c; background: #fff2e6; }
+
+      .empty {
+        border: 1px dashed #d6e6dd;
+        border-radius: 12px;
+        padding: 14px;
+        text-align: center;
+        font-size: 11px;
+        color: #779186;
+        background: #fff;
+      }
+
+      .btn {
+        border: none;
+        border-radius: 999px;
+        padding: 11px 12px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(90deg, #2fb56d, #4fc985);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="phone">
+      <main class="app">
+        <header class="top">
+          <button class="back" data-link="../profile-390x844/index.html">←</button>
+          <div class="title">地址管理</div>
+        </header>
+
+        <section class="summary">
+          <div class="sum-main">
+            <div class="sum-title">收货地址</div>
+            <div class="sum-meta">可设置默认地址，列表支持滚动展示</div>
+          </div>
+          <button class="sum-btn" id="clearAddress" type="button">清空</button>
+        </section>
+
+        <section class="list" id="addressList"></section>
+
+        <button class="btn" id="addBtn" type="button">新增地址（Demo）</button>
+      </main>
+    </div>
+    <script src="../../_shared/feedback.js"></script>
+    <script>
+      const ADDRESS_KEY = "ha_addresses";
+      const addressList = document.getElementById("addressList");
+      const addBtn = document.getElementById("addBtn");
+      const clearAddressBtn = document.getElementById("clearAddress");
+
+      const defaultAddresses = [
+        {
+          id: "addr_1",
+          name: "张三",
+          phone: "138****6655",
+          address: "海安市海安街道凤山路 88 号",
+          isDefault: true
+        },
+        {
+          id: "addr_2",
+          name: "李四",
+          phone: "139****2277",
+          address: "海安市曲塘镇稻梦路 16 号",
+          isDefault: false
+        }
+      ];
+
+      function loadAddresses() {
+        try {
+          const value = JSON.parse(localStorage.getItem(ADDRESS_KEY) || "null");
+          if (Array.isArray(value)) return value;
+          return defaultAddresses.slice();
+        } catch (error) {
+          return defaultAddresses.slice();
+        }
+      }
+
+      function saveAddresses(list) {
+        localStorage.setItem(ADDRESS_KEY, JSON.stringify(list));
+      }
+
+      function renderList() {
+        const list = loadAddresses();
+        if (!list.length) {
+          addressList.innerHTML = '<div class="empty">暂无地址，请点击下方按钮新增地址。</div>';
+          return;
+        }
+
+        addressList.innerHTML = list
+          .map(
+            (item) => `
+              <article class="row">
+                <div class="row-main">
+                  <div class="name-line">
+                    <span class="name">${item.name}</span>
+                    <span class="phone-num">${item.phone}</span>
+                    ${item.isDefault ? '<span class="tag">默认</span>' : ""}
+                  </div>
+                  <div class="addr">${item.address}</div>
+                </div>
+                <div class="actions">
+                  <button class="tool default" data-action="default" data-id="${item.id}">${item.isDefault ? "已默认" : "设默认"}</button>
+                  <button class="tool del" data-action="delete" data-id="${item.id}">删除</button>
+                </div>
+              </article>
+            `
+          )
+          .join("");
+      }
+
+      document.addEventListener("click", (event) => {
+        const link = event.target.closest("[data-link]");
+        if (link) {
+          location.href = link.dataset.link;
+          return;
+        }
+
+        if (event.target === addBtn) {
+          const list = loadAddresses();
+          list.push({
+            id: `addr_${Date.now()}`,
+            name: "新联系人",
+            phone: "137****8899",
+            address: "海安市城东新区示例路 1 号",
+            isDefault: false
+          });
+          saveAddresses(list);
+          renderList();
+          return;
+        }
+
+        if (event.target === clearAddressBtn) {
+          miniConfirm("确认清空全部地址？", () => {
+            saveAddresses([]);
+            renderList();
+            miniToast("地址已清空");
+          });
+          return;
+        }
+
+        const actionBtn = event.target.closest("[data-action]");
+        if (!actionBtn) return;
+
+        const id = actionBtn.dataset.id;
+        const action = actionBtn.dataset.action;
+        const list = loadAddresses();
+
+        if (action === "delete") {
+          saveAddresses(list.filter((item) => item.id !== id));
+          renderList();
+          return;
+        }
+
+        if (action === "default") {
+          const next = list.map((item) => ({ ...item, isDefault: item.id === id }));
+          saveAddresses(next);
+          renderList();
+        }
+      });
+
+      if (!localStorage.getItem(ADDRESS_KEY)) {
+        saveAddresses(defaultAddresses);
+      }
+      renderList();
+    </script>
+  </body>
+</html>

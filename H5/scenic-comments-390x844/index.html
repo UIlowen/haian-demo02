@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>海安市美丽乡村数字地图 - 景点评论页</title>
+    <style>
+      :root {
+        --bg: #eef8f2;
+        --text: #173227;
+        --green: #2fb56d;
+        --green-2: #4fc985;
+        --muted: #5f7f6e;
+        --line: #e3eee7;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+        background: linear-gradient(180deg, #f7fcf8, #ebf6ef 70%);
+        color: var(--text);
+      }
+
+      .phone {
+        width: 390px;
+        height: 844px;
+        border-radius: 40px;
+        overflow: hidden;
+        background: var(--bg);
+        border: 10px solid #1f2a23;
+        position: relative;
+        box-shadow: 0 28px 60px rgba(17, 35, 26, 0.35);
+      }
+
+      .phone::before {
+        content: "";
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 30px;
+        border-radius: 0 0 16px 16px;
+        background: #1f2a23;
+        z-index: 20;
+      }
+
+      .app {
+        height: 100%;
+        padding: 48px 14px 14px;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        gap: 10px;
+      }
+
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .back {
+        width: 34px;
+        height: 34px;
+        border: none;
+        border-radius: 50%;
+        background: #fff;
+        font-size: 14px;
+        color: #355446;
+        box-shadow: 0 2px 8px rgba(17, 54, 35, 0.06);
+        cursor: pointer;
+      }
+
+      .title {
+        font-size: 19px;
+        font-weight: 700;
+      }
+
+      .list {
+        overflow: auto;
+        display: grid;
+        gap: 8px;
+        scrollbar-width: none;
+      }
+
+      .list::-webkit-scrollbar { display: none; }
+
+      .row {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 10px;
+      }
+
+      .who-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .who {
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .comment-stars {
+        font-size: 12px;
+        color: #ff9838;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+      }
+
+      .comment-stars .star-num {
+        font-size: 11px;
+        color: #e67617;
+      }
+
+      .star-picker {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      .star-picker-stars {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .star-btn {
+        border: none;
+        background: transparent;
+        padding: 0;
+        font-size: 18px;
+        line-height: 1;
+        color: #d4e2da;
+        cursor: pointer;
+      }
+
+      .star-btn.active {
+        color: #ff9838;
+      }
+
+      .star-score-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #e67617;
+      }
+
+      .say {
+        margin-top: 4px;
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .reply-btn {
+        margin-top: 7px;
+        border: none;
+        border-radius: 999px;
+        padding: 5px 9px;
+        font-size: 10px;
+        font-weight: 700;
+        color: #cf6b1d;
+        background: #fff2e6;
+        cursor: pointer;
+      }
+
+      .replies {
+        margin-top: 8px;
+        padding-left: 10px;
+        border-left: 2px solid #e3eee7;
+        display: grid;
+        gap: 6px;
+      }
+
+      .reply-item {
+        font-size: 11px;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .reply-item .reply-who {
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .reply-item .reply-to {
+        color: #9aab9f;
+      }
+
+      .reply-input-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .reply-input {
+        height: 30px;
+        border: 1px solid #dce8e1;
+        border-radius: 999px;
+        background: #f6f9f7;
+        padding: 0 10px;
+        font-size: 11px;
+        color: var(--text);
+        outline: none;
+      }
+
+      .reply-input:focus {
+        border-color: var(--green);
+        background: #fff;
+      }
+
+      .reply-send {
+        border: none;
+        border-radius: 999px;
+        padding: 0 10px;
+        font-size: 10px;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(90deg, var(--green), var(--green-2));
+        cursor: pointer;
+      }
+
+      .box {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+      }
+
+      .input {
+        height: 38px;
+        border: 1px solid #dce8e1;
+        border-radius: 999px;
+        background: #fff;
+        padding: 0 12px;
+        font-size: 13px;
+        color: var(--text);
+        outline: none;
+      }
+
+      .input:focus {
+        border-color: var(--green);
+      }
+
+      .send {
+        border: none;
+        border-radius: 999px;
+        padding: 0 12px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(90deg, var(--green), var(--green-2));
+        cursor: pointer;
+      }
+
+      .reply-hint {
+        font-size: 11px;
+        color: #cf6b1d;
+        padding: 4px 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .reply-hint .cancel-reply {
+        color: #9aab9f;
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      .new-comment {
+        background: #fff;
+        border: 1px solid #d0edda;
+        border-radius: 14px;
+        padding: 10px;
+        animation: fadeIn 0.3s ease;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="phone">
+      <main class="app">
+        <header class="top">
+          <button class="back" id="backBtn" type="button">←</button>
+          <div class="title" id="commentPageTitle">景点评论</div>
+        </header>
+
+        <section class="list" id="commentList">
+          <article class="row" data-comment-id="1">
+            <div class="who-row">
+              <div class="who">陈女士</div>
+              <div class="comment-stars">★★★★★<span class="star-num">5.0分</span></div>
+            </div>
+            <div class="say">夜游灯带很棒，适合拍照。</div>
+            <div class="replies" id="replies-1"></div>
+            <button class="reply-btn" type="button" data-reply-to="1" data-reply-name="陈女士">回复</button>
+          </article>
+          <article class="row" data-comment-id="2">
+            <div class="who-row">
+              <div class="who">赵先生</div>
+              <div class="comment-stars">★★★★☆<span class="star-num">4.0分</span></div>
+            </div>
+            <div class="say">节假日建议错峰，停车位会比较紧张。</div>
+            <div class="replies" id="replies-2"></div>
+            <button class="reply-btn" type="button" data-reply-to="2" data-reply-name="赵先生">回复</button>
+          </article>
+          <article class="row" data-comment-id="3">
+            <div class="who-row">
+              <div class="who">王女士</div>
+              <div class="comment-stars">★★★★★<span class="star-num">5.0分</span></div>
+            </div>
+            <div class="say">农耕体验区小朋友很喜欢。</div>
+            <div class="replies" id="replies-3"></div>
+            <button class="reply-btn" type="button" data-reply-to="3" data-reply-name="王女士">回复</button>
+          </article>
+        </section>
+
+        <section>
+          <div class="reply-hint" id="replyHint" style="display:none">
+            回复 <strong id="replyTargetName"></strong>
+            <span class="cancel-reply" id="cancelReply">取消</span>
+          </div>
+          <div class="star-picker" id="starPicker">
+            <span>评分：</span>
+            <div class="star-picker-stars" id="starPickerStars">
+              <button class="star-btn active" type="button" data-star="1" aria-label="1星">★</button>
+              <button class="star-btn active" type="button" data-star="2" aria-label="2星">★</button>
+              <button class="star-btn active" type="button" data-star="3" aria-label="3星">★</button>
+              <button class="star-btn active" type="button" data-star="4" aria-label="4星">★</button>
+              <button class="star-btn active" type="button" data-star="5" aria-label="5星">★</button>
+            </div>
+            <span class="star-score-label" id="starScoreLabel">5星</span>
+          </div>
+          <div class="box">
+            <input class="input" id="commentInput" placeholder="写下你的评论" />
+            <button class="send" id="sendBtn">发布</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="../../_shared/feedback.js"></script>
+    <script>
+      function getBackUrl(defaultUrl) {
+        const params = new URLSearchParams(location.search);
+        const from = params.get("from");
+        if (from) return from;
+        if (document.referrer && document.referrer !== location.href) {
+          return document.referrer;
+        }
+        return defaultUrl;
+      }
+
+      const query = new URLSearchParams(location.search);
+      const pageType = query.get("type") || "scenic";
+      const scenicName = query.get("name") || "";
+      const pageBizType = query.get("bizType") || (pageType === "merchant" ? "商户" : "景点");
+      const defaultBackUrl = pageType === "merchant"
+        ? "../merchant-detail-390x844/index.html"
+        : "../scenic-detail-390x844/index.html";
+      const backUrl = getBackUrl(defaultBackUrl);
+
+      const backBtn = document.getElementById("backBtn");
+      const commentPageTitle = document.getElementById("commentPageTitle");
+      const commentList = document.getElementById("commentList");
+      const commentInput = document.getElementById("commentInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const replyHint = document.getElementById("replyHint");
+      const replyTargetName = document.getElementById("replyTargetName");
+      const cancelReply = document.getElementById("cancelReply");
+      const starPickerStars = document.getElementById("starPickerStars");
+      const starScoreLabel = document.getElementById("starScoreLabel");
+
+      if (commentPageTitle) commentPageTitle.textContent = `${pageBizType}评论`;
+      if (scenicName && commentInput) commentInput.placeholder = `写下你对“${scenicName}”的评论`;
+
+      let commentCounter = 3;
+      let activeReplyTo = null;
+      let activeReplyName = null;
+      let selectedRating = 5;
+
+      function syncStarPickerUI() {
+        if (!starPickerStars) return;
+        starPickerStars.querySelectorAll(".star-btn").forEach((btn) => {
+          const val = Number(btn.dataset.star || 0);
+          btn.classList.toggle("active", val <= selectedRating);
+        });
+        if (starScoreLabel) starScoreLabel.textContent = `${selectedRating}星`;
+      }
+
+      function renderStarsText(score) {
+        const s = Math.max(1, Math.min(5, Math.round(Number(score) || 5)));
+        return `${"★".repeat(s)}${"☆".repeat(5 - s)}<span class="star-num">${s.toFixed(1)}分</span>`;
+      }
+
+      function clearReplyState() {
+        activeReplyTo = null;
+        activeReplyName = null;
+        replyHint.style.display = "none";
+        commentInput.placeholder = "写下你的评论";
+      }
+
+      document.addEventListener("click", (e) => {
+        if (e.target === backBtn) {
+          location.href = backUrl;
+          return;
+        }
+
+        const link = e.target.closest("[data-link]");
+        if (link) {
+          location.href = link.dataset.link;
+          return;
+        }
+
+        if (e.target.classList.contains("reply-btn")) {
+          e.preventDefault();
+          const commentId = e.target.dataset.replyTo;
+          const commentName = e.target.dataset.replyName;
+          activeReplyTo = commentId;
+          activeReplyName = commentName;
+          replyTargetName.textContent = commentName;
+          replyHint.style.display = "flex";
+          commentInput.placeholder = `回复 ${commentName}...`;
+          setTimeout(() => commentInput.focus(), 100);
+          return;
+        }
+
+        if (e.target === cancelReply) {
+          clearReplyState();
+          return;
+        }
+
+        const starBtn = e.target.closest(".star-btn");
+        if (starBtn) {
+          selectedRating = Number(starBtn.dataset.star || 5);
+          syncStarPickerUI();
+          return;
+        }
+
+        if (e.target === sendBtn) {
+          const text = commentInput.value.trim();
+          if (!text) {
+            miniToast("请输入内容");
+            return;
+          }
+
+          if (activeReplyTo) {
+            const repliesContainer = document.getElementById("replies-" + activeReplyTo);
+            const replyEl = document.createElement("div");
+            replyEl.className = "reply-item";
+            replyEl.innerHTML = '<span class="reply-who">我</span> <span class="reply-to">回复 ' + activeReplyName + '</span>：' + escapeHtml(text);
+            repliesContainer.appendChild(replyEl);
+            miniToast("回复成功");
+            clearReplyState();
+          } else {
+            commentCounter++;
+            const article = document.createElement("article");
+            article.className = "row new-comment";
+            article.setAttribute("data-comment-id", commentCounter);
+            article.innerHTML =
+              '<div class="who-row"><div class="who">我</div><div class="comment-stars">' + renderStarsText(selectedRating) + '</div></div>' +
+              '<div class="say">' + escapeHtml(text) + '</div>' +
+              '<div class="replies" id="replies-' + commentCounter + '"></div>' +
+              '<button class="reply-btn" data-reply-to="' + commentCounter + '" data-reply-name="我">回复</button>';
+            commentList.appendChild(article);
+            commentList.scrollTop = commentList.scrollHeight;
+            selectedRating = 5;
+            syncStarPickerUI();
+            miniToast("评论已发布");
+          }
+
+          commentInput.value = "";
+          return;
+        }
+
+        if (e.target.classList.contains("inline-reply-send")) {
+          const input = e.target.previousElementSibling;
+          const text = input.value.trim();
+          if (!text) {
+            miniToast("请输入回复内容");
+            return;
+          }
+          const commentId = e.target.dataset.for;
+          const repliesContainer = document.getElementById("replies-" + commentId);
+          const replyEl = document.createElement("div");
+          replyEl.className = "reply-item";
+          replyEl.innerHTML = '<span class="reply-who">我</span>：' + escapeHtml(text);
+          repliesContainer.appendChild(replyEl);
+          const inputRow = e.target.parentElement;
+          inputRow.remove();
+          miniToast("回复成功");
+          return;
+        }
+      });
+
+      function escapeHtml(str) {
+        const div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+      }
+    </script>
+  </body>
+</html>

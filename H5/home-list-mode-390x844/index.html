@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>海安市美丽乡村数字地图 - 首页列表模式</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" />
+    <style>
+      :root {
+        --bg: #eef8f2;
+        --panel: #ffffff;
+        --text: #163226;
+        --muted: #6c8477;
+        --green-1: #2fb56d;
+        --green-2: #4fc985;
+        --green-3: #e5f7ed;
+        --orange-1: #ff8a33;
+        --orange-2: #ffb15f;
+        --line: #dcefe2;
+        --radius: 18px;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+        background:
+          radial-gradient(circle at 85% 10%, rgba(79, 201, 133, 0.2), transparent 35%),
+          radial-gradient(circle at 20% 90%, rgba(255, 138, 51, 0.12), transparent 35%),
+          linear-gradient(180deg, #f7fcf8, #ebf6ef 70%);
+        color: var(--text);
+      }
+
+      .phone {
+        width: 390px;
+        height: 844px;
+        border-radius: 40px;
+        overflow: hidden;
+        background: var(--bg);
+        border: 10px solid #1f2a23;
+        box-shadow: 0 28px 60px rgba(17, 35, 26, 0.35);
+        position: relative;
+      }
+
+      .phone::before {
+        content: "";
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 30px;
+        border-radius: 0 0 16px 16px;
+        background: #1f2a23;
+        z-index: 20;
+      }
+
+      .app {
+        height: 100%;
+        overflow: hidden;
+        scrollbar-width: none;
+        background:
+          radial-gradient(circle at 90% 5%, rgba(255, 177, 95, 0.25), transparent 22%),
+          radial-gradient(circle at 8% 30%, rgba(79, 201, 133, 0.2), transparent 25%),
+          var(--bg);
+      }
+
+      .app::-webkit-scrollbar { display: none; }
+
+      .panel {
+        height: calc(100% - 76px);
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .card {
+        background: var(--panel);
+        border-radius: var(--radius);
+        box-shadow: 0 4px 16px rgba(16, 59, 38, 0.05);
+        border: 1px solid rgba(47, 181, 109, 0.08);
+      }
+
+      /* ---------- banner ---------- */
+      .top-banner {
+        height: 212px;
+        flex: 0 0 212px;
+        width: 100%;
+        position: relative;
+        overflow: hidden;
+        border-radius: 0;
+        background: #bfd8cb;
+        z-index: 10;
+      }
+
+      .top-banner-image {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center center;
+        z-index: 0;
+      }
+
+      .banner-copy {
+        position: absolute;
+        top: 76px;
+        left: 16px;
+        right: 16px;
+        z-index: 3;
+        color: #173f2c;
+      }
+
+      .banner-label {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(219, 239, 215, 0.94);
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 13px;
+      }
+
+      .banner-title {
+        margin: 5px 0 3px;
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 24px;
+      }
+
+      .banner-subtitle {
+        margin: 0;
+        font-size: 11.5px;
+        font-weight: 600;
+        line-height: 17px;
+      }
+
+      .top-banner::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        background: linear-gradient(90deg, rgba(251, 252, 232, 0.85), rgba(251, 252, 232, 0.67) 43%, transparent 68%);
+        pointer-events: none;
+      }
+
+      .top-banner::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 54px;
+        z-index: 2;
+        background: linear-gradient(180deg, rgba(238, 248, 242, 0) 0%, rgba(238, 248, 242, 0.72) 66%, var(--bg) 100%);
+        pointer-events: none;
+      }
+
+      .banner-tools {
+        position: absolute;
+        top: 38px;
+        left: 14px;
+        right: 14px;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .right-tools {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .mode-icon-btn {
+        min-width: 74px;
+        height: 32px;
+        border: none;
+        border-radius: 999px;
+        background: #ffffff;
+        color: #333333;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 0 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+        cursor: pointer;
+      }
+
+      .mode-icon-btn i { font-size: 16px; line-height: 1; }
+      .mode-icon-btn span { font-size: 12px; font-weight: 700; color: #333333; line-height: 1; }
+
+      .search-btn {
+        width: 34px;
+        height: 34px;
+        border: none;
+        border-radius: 50%;
+        background: rgba(22, 52, 40, 0.38);
+        border: 1px solid rgba(255, 255, 255, 0.36);
+        color: #ffffff;
+        display: grid;
+        place-items: center;
+        backdrop-filter: blur(6px);
+        cursor: pointer;
+        padding: 0;
+      }
+
+      .search-btn i { font-size: 17px; line-height: 1; }
+
+      /* ---------- content ---------- */
+      .content-wrap {
+        margin: -30px 14px 0;
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .dots {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 12px;
+        z-index: 3;
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        margin: 0;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.58);
+        border: none;
+        cursor: pointer;
+      }
+
+      .dot.active { background: #f4a74b; }
+
+      /* ---------- filter pills ---------- */
+      .filter-bar {
+        margin-top: 10px;
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        position: relative;
+        z-index: 22;
+        background: var(--panel);
+        border-radius: 24px;
+        box-shadow: 0 4px 16px rgba(15, 60, 38, 0.07);
+      }
+
+      .filter-pill {
+        flex: 1;
+        height: 32px;
+        border: none;
+        border-radius: 999px;
+        background: #f2f6f4;
+        color: #4a6358;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 0 10px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .filter-pill .txt {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .filter-pill .arrow {
+        font-size: 10px;
+        flex-shrink: 0;
+        transition: transform 0.2s;
+      }
+
+      .filter-pill.active {
+        background: #e2f5ec;
+        color: #1c8454;
+      }
+
+      .filter-pill.active .arrow {
+        transform: rotate(180deg);
+      }
+
+      /* ---------- bottom sheet ---------- */
+      .sheet-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 1000;
+        background: rgba(0, 0, 0, 0);
+        pointer-events: none;
+        transition: background 0.25s;
+      }
+
+      .sheet-overlay.open {
+        background: rgba(0, 0, 0, 0.45);
+        pointer-events: auto;
+      }
+
+      .sheet {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1001;
+        background: #fff;
+        border-radius: 20px 20px 0 0;
+        padding: 0 0 34px;
+        transform: translateY(100%);
+        transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+      }
+
+      .sheet.open {
+        transform: translateY(0);
+      }
+
+      .sheet-handle {
+        width: 40px;
+        height: 4px;
+        border-radius: 2px;
+        background: #d0dbd5;
+        margin: 12px auto 0;
+      }
+
+      .sheet-title {
+        text-align: center;
+        font-size: 14px;
+        font-weight: 700;
+        color: #163226;
+        padding: 14px 16px 10px;
+      }
+
+      .sheet-options {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        padding: 4px 16px 16px;
+        max-height: 56vh;
+        overflow-y: auto;
+      }
+
+      .sheet-option {
+        width: 100%;
+        border: none;
+        border-bottom: 1px solid #eef3f0;
+        border-radius: 0;
+        padding: 15px 6px;
+        font-size: 15px;
+        font-weight: 500;
+        color: #33473c;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .sheet-option:last-child {
+        border-bottom: none;
+      }
+
+      .sheet-option .sheet-check {
+        color: #1c8454;
+        font-weight: 800;
+        visibility: hidden;
+      }
+
+      .sheet-option.selected .sheet-check {
+        visibility: visible;
+      }
+
+      .sheet-option:active {
+        background: #f2f8f4;
+        color: #1c8454;
+      }
+
+      .sheet-option.selected {
+        color: #1c8454;
+        font-weight: 700;
+      }
+
+      /* ---------- list ---------- */
+      .list-wrap {
+        margin-top: 10px;
+        display: grid;
+        auto-rows: max-content;
+        align-content: start;
+        gap: 10px;
+        position: relative;
+        z-index: 2;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: none;
+        padding-bottom: 10px;
+      }
+
+      .list-wrap::-webkit-scrollbar { display: none; }
+
+      .item {
+        display: grid;
+        grid-template-columns: 108px 1fr;
+        gap: 10px;
+        padding: 10px;
+      }
+
+      .thumb {
+        border-radius: 12px;
+        position: relative;
+        overflow: hidden;
+        min-height: 100px;
+        background-color: #dce9df;
+        background-size: cover;
+        background-position: center;
+      }
+
+      .thumb::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(170deg, rgba(255, 255, 255, 0.22), transparent 60%);
+      }
+
+      .item-body {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+      }
+
+      .item-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .item-title {
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+      }
+
+      .item-rating {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #e67617;
+        background: #fff4e8;
+        padding: 2px 6px;
+        border-radius: 999px;
+        line-height: 1.1;
+      }
+
+      .item-rating--empty {
+        color: #7b9386;
+        background: #f1f6f3;
+        font-weight: 600;
+      }
+
+      .item-rating i {
+        font-size: 11px;
+        color: #ff8a33;
+      }
+
+      /* 景点特色标签行 */
+      .item-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 6px;
+      }
+
+      .item-tag {
+        display: inline-flex;
+        align-items: center;
+        font-size: 10px;
+        font-weight: 600;
+        padding: 2px 6px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      .item-tag--feature {
+        color: #20794d;
+        background: #eefaf3;
+        border: 1px solid #ccebd9;
+      }
+
+      .item-extra-line {
+        margin-top: 5px;
+        font-size: 11px;
+        line-height: 1.35;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .item-signature {
+        color: #235c40;
+        font-weight: 600;
+      }
+
+      .item-review {
+        color: #7b9386;
+      }
+
+      /* 距离行 */
+      .item-distance-row {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        margin-top: 6px;
+      }
+
+      /* 地址行 */
+      .item-address-row {
+        display: flex;
+        align-items: center;
+        margin-top: auto;
+        padding-top: 6px;
+        min-width: 0;
+      }
+
+      .item-address {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+        flex: 1;
+        font-size: 11px;
+        color: #789587;
+      }
+
+      .item-address i {
+        font-size: 13px;
+        color: #86a092;
+        flex-shrink: 0;
+      }
+
+      .item-address span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .item-distance {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        font-size: 10px;
+        font-weight: 600;
+        color: #1a5c8a;
+        background: #deedf8;
+        padding: 2px 6px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      /* ---------- skeleton ---------- */
+      .skeleton {
+        height: 102px;
+        border-radius: var(--radius);
+        background: linear-gradient(110deg, #eef4ef 8%, #f8fbf9 20%, #eef4ef 32%);
+        background-size: 200% 100%;
+        animation: shimmer 1.15s linear infinite;
+      }
+
+      @keyframes shimmer {
+        to { background-position-x: -200%; }
+      }
+
+      /* ---------- empty ---------- */
+      .empty {
+        text-align: center;
+        padding: 30px 20px;
+      }
+
+      .empty-illus {
+        width: 100px;
+        height: 100px;
+        margin: 0 auto 10px;
+        border-radius: 999px;
+        background:
+          radial-gradient(circle at 50% 30%, #fff6d8 0 22%, transparent 23%),
+          radial-gradient(circle at 50% 68%, #d5f0df 0 36%, transparent 37%),
+          linear-gradient(180deg, #f7fff9, #eaf8ef);
+        box-shadow: inset 0 0 0 1px #d8ebdf;
+      }
+
+      .empty-title { font-size: 14px; font-weight: 700; }
+      .empty-sub { margin-top: 6px; font-size: 12px; color: #708b7d; }
+
+      /* ---------- bottom nav ---------- */
+      .bottom-nav {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 76px;
+        background: rgba(255, 255, 255, 0.96);
+        border-top: 1px solid #d9ece0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        z-index: 999;
+        box-shadow: 0 -4px 14px rgba(17, 54, 35, 0.05);
+      }
+
+      .nav-item {
+        text-align: center;
+        font-size: 11px;
+        color: #779282;
+      }
+
+      .nav-item .ico {
+        display: block;
+        margin: 0 auto 6px;
+        font-size: 16px;
+        color: #7a9486;
+        line-height: 1;
+      }
+
+      .nav-item .ico i { font-size: 16px; display: block; }
+      .nav-item.active { color: #1f8b59; font-weight: 700; }
+      .nav-item.active .ico { color: #1f8b59; }
+    </style>
+  </head>
+  <body>
+    <div class="phone">
+      <div class="app" id="app"></div>
+      <div class="bottom-nav">
+        <div class="nav-item active" data-link="../home-map-mode-390x844/index.html">
+          <span class="ico" aria-hidden="true"><i class="ri-home-4-fill"></i></span>
+          首页
+        </div>
+        <div class="nav-item" data-link="../profile-390x844/index.html">
+          <span class="ico" aria-hidden="true"><i class="ri-user-3-line"></i></span>
+          个人中心
+        </div>
+      </div>
+    </div>
+
+    <script src="../../_shared/poi-fields.js"></script>
+    <script src="../../_shared/poi-ratings.js"></script>
+    <script src="../../_shared/poi-traffic.js"></script>
+    <script>
+      var allList = [
+        // 游玩类型（景点详情）
+        { id: "s1", name: "里下河稻梦田园", region: "曲塘镇", type: "游玩", subCategory: "农业观光", distance: 2.1, thumb: "https://picsum.photos/id/1040/800/600", address: "曲塘镇江桥村八组", tags: ["亲子游", "稻田观光"], openTime: "08:30-17:30", phone: "0513-88621088", ticket: "免费", signature: ["千亩稻田栈道", "亲子农耕体验", "稻香观景塔"], reviewSummary: "万亩稻浪与水乡栈道相映，非常适合周末亲子打卡。" },
+        { id: "s2", name: "老坝港水乡栈道", region: "李堡镇", type: "游玩", subCategory: "自然景观", distance: 5.4, thumb: "https://picsum.photos/id/1011/800/600", address: "李堡镇老坝港闸口东侧", tags: ["水乡慢行", "日落打卡"], openTime: "全天开放", phone: "0513-88293102", ticket: "免费", signature: ["滨水木栈道", "古闸口观潮", "日落摄影点"], reviewSummary: "傍晚微风拂面，沿着水乡木栈道散步特别惬意。" },
+        { id: "s3", name: "古盐运文化遗址园", region: "雅周镇", type: "游玩", subCategory: "文化遗址", distance: 8.7, thumb: "https://picsum.photos/id/1063/800/600", address: "雅周镇盐运河畔", tags: ["历史研学", "盐运遗风"], openTime: "09:00-17:00", phone: "0513-88452219", ticket: "¥20", signature: ["古盐仓遗址", "盐运史料馆", "非遗拓印体验"], reviewSummary: "历史底蕴深厚，讲解细致，带孩子研学很有收获。" },
+        { id: "s4", name: "墩头湿地观鸟带", region: "墩头镇", type: "游玩", subCategory: "自然景观", distance: 6.2, thumb: "https://picsum.photos/id/1025/800/600", address: "墩头镇幸福河沿岸", tags: ["生态观鸟", "湿地摄影"], openTime: "07:30-18:00", phone: "0513-88531166", ticket: "¥30", signature: ["白鹭观鸟台", "芦苇荡科普线", "生态望远镜租借"], reviewSummary: "生态环境极佳，清晨能看到成群白鹭掠过水面。" },
+        { id: "s5", name: "白甸荷塘慢行线", region: "白甸镇", type: "游玩", subCategory: "自然景观", distance: 4.8, thumb: "https://picsum.photos/id/1039/800/600", address: "白甸镇刘西村荷塘段", tags: ["赏荷骑行", "乡村慢游"], openTime: "全天开放", phone: "0513-88712045", ticket: "免费", signature: ["十里荷塘骑行", "荷花摄影亭", "采莲舟体验"], reviewSummary: "夏秋荷塘连片盛开，骑行步道平坦舒适。" },
+        { id: "s6", name: "南莫古街记忆馆", region: "南莫镇", type: "游玩", subCategory: "文化遗址", distance: 7.3, thumb: "https://picsum.photos/id/1015/800/600", address: "南莫镇古街中段18号", tags: ["红色旅游", "老街记忆"], openTime: "09:00-16:30", phone: "0513-88581930", ticket: "免费", signature: ["青砖老街漫步", "红色记忆展厅", "老手艺活态展示"], reviewSummary: "保留了原汁原味的老街风貌与红色故事，静谧耐逛。" },
+        { id: "s7", name: "海安滨河夜游线", region: "海安街道", type: "游玩", subCategory: "自然景观", distance: 1.9, thumb: "https://picsum.photos/id/1018/800/600", address: "海安街道通榆河风光带", tags: ["夜游灯光", "花鼓演艺"], openTime: "18:30-22:00", phone: "0513-88816520", ticket: "¥38", signature: ["通榆河光影秀", "水岸花鼓快闪", "画舫夜游"], reviewSummary: "夜景灯光璀璨夺目，偶遇海安花鼓表演太惊艳了。" },
+        { id: "s8", name: "曲塘农耕体验园", region: "曲塘镇", type: "游玩", subCategory: "农业观光", distance: 3.6, thumb: "https://picsum.photos/id/1020/800/600", address: "曲塘镇双新村农庄路", tags: ["亲子游", "农事研学"], openTime: "08:30-17:30", phone: "13912286610", ticket: "¥25", signature: ["插秧割稻体验", "传统水车互动", "土灶野炊"], reviewSummary: "农事体验项目丰富，小朋友玩得不亦乐乎。" },
+        { id: "s9", name: "老坝港湿地游船", region: "李堡镇", type: "游玩", subCategory: "自然景观", distance: 10.3, thumb: "https://picsum.photos/id/1015/800/600", address: "李堡镇老坝港码头", tags: ["画舫游船", "滩涂风光"], openTime: "09:00-17:00", phone: "0513-88296688", ticket: "¥45", signature: ["湿地生态游船", "滩涂赶海科普", "河鲜观景码头"], reviewSummary: "乘船穿行湿地水道，视野开阔，导游风趣专业。" },
+        { id: "s10", name: "曲塘农趣采摘园", region: "曲塘镇", type: "游玩", subCategory: "农业观光", distance: 4.6, thumb: "https://picsum.photos/id/1025/800/600", address: "曲塘镇万庄村果园路", tags: ["果蔬采摘", "田园亲子"], openTime: "08:00-18:00", phone: "13815203391", ticket: "¥15", signature: ["四季鲜果采摘", "有机蔬菜大棚", "果园萌宠互动"], reviewSummary: "现摘草莓和梨子清甜多汁，老板热情实在。" },
+        // 美食类型（商户详情）
+        { id: "m1", name: "海安花鼓宴·乡味餐厅", region: "海安街道", type: "美食", distance: 1.4, thumb: "https://picsum.photos/id/1080/800/600", address: "海安街道人民中路52号", tags: ["非遗主题", "地道河鲜"], openTime: "10:30-21:00", phone: "0513-88829901", ticket: "", signature: ["红烧河豚", "花鼓宴双人套餐", "江海米酒炖鸡"], reviewSummary: "菜品新鲜地道，花鼓主题氛围足，家庭聚餐首选。" },
+        { id: "m2", name: "曲塘早茶社", region: "曲塘镇", type: "美食", distance: 2.4, thumb: "https://picsum.photos/id/292/800/600", address: "曲塘镇中心街26号", tags: ["百年早茶", "手作点心"], openTime: "06:00-13:30", phone: "0513-88625518", ticket: "", signature: ["蟹黄汤包", "烫干丝", "鱼汤面"], reviewSummary: "汤包皮薄汁鲜，清晨来一碗鱼汤面幸福感拉满。" },
+        { id: "m3", name: "海味轻食厨房", region: "海安街道", type: "美食", distance: 1.1, thumb: "https://picsum.photos/id/431/800/600", address: "海安街道青年路33号", tags: ["江海轻食", "精致简餐"], openTime: "10:00-21:30", phone: "13626285512", ticket: "", signature: ["海鲜时蔬沙拉", "文蛤蒸蛋套餐", "低卡紫菜饭团"], reviewSummary: "食材新鲜清爽不油腻，年轻游客和白领都很喜欢。" },
+        { id: "m4", name: "老坝港河鲜馆", region: "李堡镇", type: "美食", distance: 5.8, thumb: "https://picsum.photos/id/1070/800/600", address: "李堡镇海滨路18号", tags: ["码头直供", "现捞现做"], openTime: "10:30-20:30", phone: "0513-88297712", ticket: "", signature: ["清蒸梅童鱼", "红烧昂刺鱼", "紫菜河虾煲"], reviewSummary: "河鲜海味都是当日码头直供，鲜掉眉毛性价比高。" },
+        // 购物类型（商户详情）
+        { id: "m5", name: "江海米酒文创铺", region: "曲塘镇", type: "购物", distance: 3.2, thumb: "https://picsum.photos/id/1060/800/600", address: "曲塘镇文化街12号", tags: ["古法酿造", "伴手礼"], openTime: "09:00-19:30", phone: "0513-88623409", ticket: "", signature: ["古法江海米酒", "花鼓文创礼盒", "桂花甜酒酿"], reviewSummary: "米酒醇香回甘，文创礼盒包装精美很适合送人。" },
+        { id: "m6", name: "里下河稻香铺", region: "白甸镇", type: "购物", distance: 5.1, thumb: "https://picsum.photos/id/312/800/600", address: "白甸镇农贸市场旁", tags: ["地理标志", "新米直供"], openTime: "08:30-18:30", phone: "13962778823", ticket: "", signature: ["海安软米礼袋", "现磨米粉", "生态鸭蛋"], reviewSummary: "当季新米煮出来满屋飘香，口感软糯有嚼劲。" },
+        { id: "m7", name: "海安土特产超市", region: "海安街道", type: "购物", distance: 1.8, thumb: "https://picsum.photos/id/1018/800/600", address: "海安街道中坝南路88号", tags: ["一站购齐", "农旅优选"], openTime: "08:30-21:00", phone: "0513-88851268", ticket: "", signature: ["海安桑果糕", "海安大米", "麻虾酱"], reviewSummary: "本地农特产品类齐全价格公道，支持全国快递。" },
+        { id: "m8", name: "雅周农家工坊", region: "雅周镇", type: "购物", distance: 7.2, thumb: "https://picsum.photos/id/1065/800/600", address: "雅周镇农创路6号", tags: ["手工手作", "乡村好物"], openTime: "09:00-17:30", phone: "13584621190", ticket: "", signature: ["手工挂面", "土榨菜籽油", "腌渍萝卜干"], reviewSummary: "纯手工古法制作，能现场看到晾晒与压榨过程。" },
+        // 住宿类型（商户详情）
+        { id: "m9", name: "水岸民宿·泊心里", region: "角斜镇", type: "住宿", distance: 9.5, thumb: "https://picsum.photos/id/1031/800/600", address: "角斜镇滨湖路8号", tags: ["临湖观景", "静谧禅意"], openTime: "24小时营业", phone: "0513-88246690", ticket: "", signature: ["乡村温泉", "临湖露台下午茶", "农家早餐定制"], reviewSummary: "推窗见湖心旷神怡，管家服务贴心周到。" },
+        { id: "m10", name: "花鼓水巷客栈", region: "雅周镇", type: "住宿", distance: 6.8, thumb: "https://picsum.photos/id/1043/800/600", address: "雅周镇水巷路15号", tags: ["水乡院落", "非遗文化"], openTime: "24小时营业", phone: "0513-88458821", ticket: "", signature: ["花鼓文化主题房", "庭院围炉煮茶", "水乡汉服体验"], reviewSummary: "白墙黛瓦小院很有韵味，晚上听水声入眠很放松。" },
+        { id: "m11", name: "南莫里巷民宿", region: "南莫镇", type: "住宿", distance: 8.2, thumb: "https://picsum.photos/id/1016/800/600", address: "南莫镇里巷7号", tags: ["古巷静居", "高性价比"], openTime: "24小时营业", phone: "13773784402", ticket: "", signature: ["古街早茶代购", "私享天井茶室", "亲子绘本角"], reviewSummary: "藏在古巷里的宝藏小院，干净整洁性价比很高。" },
+        { id: "m12", name: "墩头湖畔客栈", region: "墩头镇", type: "住宿", distance: 6.5, thumb: "https://picsum.photos/id/1032/800/600", address: "墩头镇湖景路22号", tags: ["湿地湖景", "垂钓休闲"], openTime: "24小时营业", phone: "0513-88536618", ticket: "", signature: ["湖畔垂钓平台", "湿地观鸟向导", "现炖湖鱼晚餐"], reviewSummary: "紧邻观鸟湿地，清晨看湖景喝茶非常治愈。" }
+      ];
+
+      function loadPoiOverrides() {
+        try {
+          var raw = localStorage.getItem("ha_poi_overrides");
+          if (!raw) return {};
+          var parsed = JSON.parse(raw);
+          return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function normalizeArr(val, fallback) {
+        if (Array.isArray(val)) return PoiFields.names(val);
+        if (typeof val === "string" && val.trim()) {
+          return PoiFields.names(val);
+        }
+        return fallback;
+      }
+
+      function normalizeTags(val, fallback) {
+        if (Array.isArray(val)) return PoiFields.tags(val);
+        if (typeof val === "string" && val.trim()) {
+          return PoiFields.tags(val);
+        }
+        return fallback;
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function safeCssUrl(url) {
+        return escapeHtml(String(url || "").replace(/['"()\\\n\r]/g, ""));
+      }
+
+      function resolveOverrideTicket(ov) {
+        if (!ov || typeof ov !== "object") return undefined;
+        var amount = PoiFields.priceOf(ov);
+        if (amount != null) return PoiFields.priceText(amount);
+        if (ov.ticket !== undefined && ov.ticket !== null) return String(ov.ticket);
+        if (ov.ticketPrice !== undefined && ov.ticketPrice !== null) return String(ov.ticketPrice);
+        return undefined;
+      }
+
+      function getEffectiveList() {
+        var overrides = loadPoiOverrides();
+        var seen = {};
+        var result = [];
+
+        allList.forEach(function(item) {
+          seen[item.id] = true;
+          var ov = overrides[item.id];
+          if (!ov || typeof ov !== "object") {
+            result.push(item);
+            return;
+          }
+          if (ov.enabled === false) return;
+          var merged = Object.assign({}, item);
+          if (ov.name) merged.name = String(ov.name);
+          if (ov.region) merged.region = String(ov.region);
+          if (ov.type) merged.type = String(ov.type);
+          if (ov.subCategory) merged.subCategory = String(ov.subCategory);
+          if (ov.thumb) merged.thumb = String(ov.thumb);
+          if (ov.address) merged.address = String(ov.address);
+          if (ov.openTime) merged.openTime = String(ov.openTime);
+          if (ov.phone) merged.phone = String(ov.phone);
+          var ovTicket = resolveOverrideTicket(ov);
+          if (ovTicket !== undefined) merged.ticket = ovTicket;
+          if (ov.reviewSummary) merged.reviewSummary = String(ov.reviewSummary);
+          if (ov.distance !== undefined && ov.distance !== null && !isNaN(Number(ov.distance))) {
+            merged.distance = Number(ov.distance);
+          }
+          merged.tags = normalizeTags(ov.tags, merged.tags);
+          merged.signature = normalizeArr(ov.signature, merged.signature);
+          result.push(merged);
+        });
+
+        Object.keys(overrides).forEach(function(id) {
+          if (seen[id]) return;
+          var ov = overrides[id];
+          if (!ov || typeof ov !== "object" || ov.enabled === false || !ov.name) return;
+          var poiType = ov.type ? String(ov.type) : "游玩";
+          var poiRegion = ov.region ? String(ov.region) : "海安街道";
+          var ovTicket = resolveOverrideTicket(ov);
+          result.push({
+            id: id,
+            name: String(ov.name),
+            region: poiRegion,
+            type: poiType,
+            subCategory: ov.subCategory ? String(ov.subCategory) : (poiType === "游玩" ? "特色景点" : ""),
+            distance: (ov.distance !== undefined && ov.distance !== null && !isNaN(Number(ov.distance))) ? Number(ov.distance) : 3.5,
+            thumb: ov.thumb ? String(ov.thumb) : "https://picsum.photos/id/1043/800/600",
+            address: ov.address ? String(ov.address) : (poiRegion + "精选点位"),
+            tags: normalizeTags(ov.tags, []),
+            openTime: ov.openTime ? String(ov.openTime) : "08:30-17:30",
+            phone: ov.phone ? String(ov.phone) : "",
+            ticket: ovTicket !== undefined ? ovTicket : (poiType === "游玩" ? "免费" : ""),
+            signature: normalizeArr(ov.signature, []),
+            reviewSummary: ov.reviewSummary ? String(ov.reviewSummary) : (ov.desc ? String(ov.desc) : "")
+          });
+        });
+
+        return PoiRatings.attach(result, overrides);
+      }
+
+      var slides = [
+        {
+          image: "../../_shared/banner-huagu.png",
+          alt: "花鼓舞者与海安水乡村落",
+          title: "花鼓水乡 · 农旅打卡季",
+          subtitle: "精选22处美丽景致与地道乡味好店"
+        },
+        {
+          image: "../../_shared/banner-shuixiang.png",
+          alt: "里下河水乡的拱桥、小舟与稻田",
+          title: "里下河畔 · 田园慢生活",
+          subtitle: "精选22处美丽景致与地道乡味好店"
+        }
+      ];
+
+      var regionOptions = ["全部", "海安街道", "孙庄街道", "胡集街道", "隆政街道", "城东镇", "曲塘镇", "李堡镇", "角斜镇", "大公镇", "雅周镇", "南莫镇", "白甸镇", "墩头镇"];
+
+      var typeOptions = ["全部", "自然景观", "文化遗址", "农业观光"];
+
+      var sortOptions = ["默认", "按热度", "按距离"];
+
+      var state = {
+        region: "全部",
+        type: "全部",
+        sort: "默认",
+        loading: false,
+        slideIndex: 0,
+        sheet: null
+      };
+
+      var app = document.getElementById("app");
+      var timer = null;
+
+      function filteredList() {
+        var list = getEffectiveList();
+        if (state.region !== "全部") {
+          list = list.filter(function(item) { return item.region === state.region; });
+        }
+        if (state.type !== "全部") {
+          list = list.filter(function(item) { return item.subCategory === state.type; });
+        }
+        if (state.sort === "按热度") {
+          var daily = PoiTraffic.dailyStats(PoiTraffic.statsPeriod("week", new Date()).dates);
+          var heat = new Map();
+          list.forEach(function(item) {
+            heat.set(item.id, PoiTraffic.aggregate(item.id, daily).heat);
+          });
+          list.sort(function(a, b) { return heat.get(b.id) - heat.get(a.id); });
+        } else if (state.sort === "按距离") {
+          list.sort(function(a, b) { return Number(a.distance) - Number(b.distance); });
+        }
+        return list;
+      }
+
+      function startLoadingThenRender() {
+        state.loading = true;
+        render();
+        setTimeout(function() {
+          state.loading = false;
+          render();
+        }, 360);
+      }
+
+      function updateAndRender(partial, withLoading) {
+        Object.keys(partial).forEach(function(key) {
+          state[key] = partial[key];
+        });
+        if (withLoading) {
+          startLoadingThenRender();
+        } else {
+          render();
+        }
+      }
+
+      function buildSlide() {
+        var slide = slides[state.slideIndex] || slides[0];
+        var dots = slides.map(function(_, idx) {
+          return '<button class="dot ' + (idx === state.slideIndex ? "active" : "") + '" data-action="slide" data-index="' + idx + '" aria-label="切换轮播' + (idx + 1) + '"></button>';
+        }).join("");
+        return '<img class="top-banner-image" src="' + slide.image + '" alt="' + slide.alt + '">' +
+          '<div class="banner-copy">' +
+            '<span class="banner-label">海安市美丽乡村数字地图</span>' +
+            '<h2 class="banner-title">' + slide.title + '</h2>' +
+            '<p class="banner-subtitle">' + slide.subtitle + '</p>' +
+          '</div>' +
+          '<div class="dots">' + dots + '</div>';
+      }
+
+      function buildSkeleton() {
+        return '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+      }
+
+      function signaturePrefix(bizType) {
+        var label = PoiFields.labels && PoiFields.labels[bizType];
+        return (label || "招牌推荐") + "：";
+      }
+
+      function buildList() {
+        var list = filteredList();
+
+        if (!list.length) {
+          return '<div class="card empty">' +
+            '<div class="empty-illus"></div>' +
+            '<div class="empty-title">未找到匹配内容</div>' +
+            '<div class="empty-sub">换个区域或类型试试</div>' +
+            "</div>";
+        }
+
+        return list.map(function(item) {
+          var isScenic = item.type === "游玩";
+          var ratingHtml = item.rating == null
+            ? '<span class="item-rating item-rating--empty">暂无评分</span>'
+            : '<span class="item-rating"><i class="ri-star-fill"></i>' + Number(item.rating).toFixed(1) + '</span>';
+          var bodyExtra = "";
+          if (isScenic) {
+            var featureTags = (item.tags || []).slice(0, 3).map(function(t) {
+              return '<span class="item-tag item-tag--feature">' + escapeHtml(t) + '</span>';
+            });
+            if (featureTags.length) {
+              bodyExtra = '<div class="item-tags">' + featureTags.join("") + '</div>';
+            }
+          } else {
+            var sigText = (item.signature || []).slice(0, 2).join(" · ");
+            bodyExtra =
+              (sigText ? '<div class="item-extra-line item-signature">' + escapeHtml(signaturePrefix(item.type)) + escapeHtml(sigText) + '</div>' : "") +
+              (item.reviewSummary ? '<div class="item-extra-line item-review">“' + escapeHtml(item.reviewSummary) + '”</div>' : "");
+          }
+          var detailType = isScenic ? "scenic" : "merchant";
+          var targetPage = isScenic ? "../scenic-detail-390x844/index.html" : "../merchant-detail-390x844/index.html";
+          var detailParams = "?type=" + detailType +
+            "&id=" + encodeURIComponent(item.id) +
+            "&name=" + encodeURIComponent(item.name) +
+            "&region=" + encodeURIComponent(item.region) +
+            "&distance=" + Number(item.distance).toFixed(1) +
+            "&thumb=" + encodeURIComponent(item.thumb) +
+            "&address=" + encodeURIComponent(item.address) +
+            "&bizType=" + encodeURIComponent(item.type) +
+            "&subCategory=" + encodeURIComponent(item.subCategory || "") +
+            "&tags=" + encodeURIComponent((item.tags || []).join("|")) +
+            "&openTime=" + encodeURIComponent(item.openTime || "") +
+            "&phone=" + encodeURIComponent(item.phone || "") +
+            "&ticket=" + encodeURIComponent(item.ticket || "") +
+            "&signature=" + encodeURIComponent((item.signature || []).join("|")) +
+            "&reviewSummary=" + encodeURIComponent(item.reviewSummary || "") +
+            "&from=" + encodeURIComponent(location.href);
+          return '<article class="item card" data-link="' + escapeHtml(targetPage + detailParams) + '">' +
+            '<div class="thumb" style="background-image:url(\'' + safeCssUrl(item.thumb) + '\')"></div>' +
+            '<div class="item-body">' +
+              '<div class="item-title-row">' +
+                '<div class="item-title">' + escapeHtml(item.name) + '</div>' +
+                ratingHtml +
+              '</div>' +
+              bodyExtra +
+              '<div class="item-distance-row"><span class="item-distance">' + Number(item.distance).toFixed(1) + 'km</span></div>' +
+              '<div class="item-address-row">' +
+                '<div class="item-address"><i class="ri-map-pin-line"></i><span>' + escapeHtml(item.address) + '</span></div>' +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }).join("");
+      }
+
+      function pillLabel(menu) {
+        if (menu === "region") return state.region === "全部" ? "区域" : state.region;
+        if (menu === "type") return state.type === "全部" ? "类型" : state.type;
+        if (menu === "sort") return state.sort === "默认" ? "排序" : state.sort;
+        return "";
+      }
+
+      function buildSheet() {
+        if (!state.sheet) return "";
+        var options = state.sheet === "region" ? regionOptions : (state.sheet === "type" ? typeOptions : sortOptions);
+        var selected = state.sheet === "region" ? state.region : (state.sheet === "type" ? state.type : state.sort);
+        var title = state.sheet === "region" ? "选择区域" : (state.sheet === "type" ? "选择类型" : "选择排序");
+
+        var opts = options.map(function(opt) {
+          var hint = opt === "按热度" ? " <small>运营商客流</small>" : "";
+          return '<button class="sheet-option' + (opt === selected ? " selected" : "") + '" data-sheet-val="' + opt + '"><span>' + opt + hint + '</span><span class="sheet-check">✓</span></button>';
+        }).join("");
+
+        return '<div class="sheet-overlay open" data-sheet-close="1">' +
+          '<div class="sheet open" id="bottomSheet" data-sheet-menu="' + state.sheet + '">' +
+            '<div class="sheet-handle"></div>' +
+            '<div class="sheet-title">' + title + '</div>' +
+            '<div class="sheet-options">' + opts + '</div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      function render() {
+        var prevList = app.querySelector(".list-wrap");
+        var prevScrollTop = prevList ? prevList.scrollTop : 0;
+        app.innerHTML =
+          '<main class="panel">' +
+            '<section class="top-banner">' +
+              buildSlide() +
+              '<div class="banner-tools">' +
+                '<button class="mode-icon-btn" data-action="mode" aria-label="地图模式">' +
+                  '<i class="ri-road-map-line"></i><span>地图</span>' +
+                '</button>' +
+                '<div class="right-tools">' +
+                  '<button class="search-btn" data-action="search" aria-label="搜索"><i class="ri-search-line"></i></button>' +
+                '</div>' +
+              '</div>' +
+            '</section>' +
+            '<div class="content-wrap">' +
+              '<div class="filter-bar">' +
+                '<button class="filter-pill' + (state.sheet === "region" || state.region !== "全部" ? " active" : "") + '" data-action="sheet" data-menu="region">' +
+                  '<span class="txt">' + pillLabel("region") + '</span>' +
+                  '<span class="arrow">▾</span>' +
+                '</button>' +
+                '<button class="filter-pill' + (state.sheet === "type" || state.type !== "全部" ? " active" : "") + '" data-action="sheet" data-menu="type">' +
+                  '<span class="txt">' + pillLabel("type") + '</span>' +
+                  '<span class="arrow">▾</span>' +
+                '</button>' +
+                '<button class="filter-pill' + (state.sheet === "sort" || state.sort !== "默认" ? " active" : "") + '" data-action="sheet" data-menu="sort">' +
+                  '<span class="txt">' + pillLabel("sort") + '</span>' +
+                  '<span class="arrow">▾</span>' +
+                '</button>' +
+              '</div>' +
+              '<section class="list-wrap">' +
+                (state.loading ? buildSkeleton() : buildList()) +
+              '</section>' +
+            '</div>' +
+          '</main>' +
+          buildSheet();
+        if (prevScrollTop) {
+          var nextList = app.querySelector(".list-wrap");
+          if (nextList) nextList.scrollTop = prevScrollTop;
+        }
+      }
+
+      // 只更新 Banner 本身，不重渲染整页，避免列表滚动位置被重置
+      function updateSlideInPlace() {
+        var slide = slides[state.slideIndex] || slides[0];
+        var img = app.querySelector(".top-banner-image");
+        if (!img) { render(); return; }
+        img.src = slide.image;
+        img.alt = slide.alt;
+        var titleEl = app.querySelector(".banner-title");
+        if (titleEl) titleEl.textContent = slide.title;
+        var subEl = app.querySelector(".banner-subtitle");
+        if (subEl) subEl.textContent = slide.subtitle;
+        var dots = app.querySelectorAll(".dot");
+        dots.forEach(function(d, idx) {
+          d.classList.toggle("active", idx === state.slideIndex);
+        });
+      }
+
+      app.addEventListener("click", function(e) {
+        var target = e.target;
+
+        // Close sheet by clicking overlay background
+        if (target.hasAttribute("data-sheet-close")) {
+          updateAndRender({ sheet: null });
+          return;
+        }
+
+        // Sheet option selection — must be checked before the data-action guard
+        var sheetOpt = target.closest("[data-sheet-val]");
+        if (sheetOpt) {
+          var val = sheetOpt.dataset.sheetVal;
+          var sheetEl = sheetOpt.closest(".sheet");
+          var menu = sheetEl && sheetEl.dataset.sheetMenu ? sheetEl.dataset.sheetMenu : "region";
+          var newState = { sheet: null };
+          newState[menu] = val;
+          updateAndRender(newState, true);
+          return;
+        }
+
+        var target2 = target.closest("[data-action]");
+
+        // Handle card item click - navigate to detail page
+        var cardLink = target.closest("[data-link]");
+        if (cardLink) {
+          e.preventDefault();
+          location.href = cardLink.dataset.link;
+          return;
+        }
+
+        if (!target2) return;
+
+        var action = target2.dataset.action;
+
+        if (action === "mode") {
+          location.href = "../home-map-mode-390x844/index.html";
+          return;
+        }
+
+        if (action === "search") {
+          location.href = "../search-center-390x844/index.html";
+          return;
+        }
+
+        if (action === "sheet") {
+          var menu = target2.dataset.menu;
+          updateAndRender({ sheet: state.sheet === menu ? null : menu });
+          return;
+        }
+
+        if (action === "slide") {
+          state.slideIndex = Number(target2.dataset.index);
+          updateSlideInPlace();
+        }
+      });
+
+      document.querySelector(".bottom-nav").addEventListener("click", function(e) {
+        var nav = e.target.closest("[data-link]");
+        if (!nav) return;
+        location.href = nav.dataset.link;
+      });
+
+      function startCarousel() {
+        clearInterval(timer);
+        timer = setInterval(function() {
+          state.slideIndex = (state.slideIndex + 1) % slides.length;
+          updateSlideInPlace();
+        }, 3200);
+      }
+
+      PoiRatings.onChange(render);
+      render();
+      startCarousel();
+    </script>
+  </body>
+</html>

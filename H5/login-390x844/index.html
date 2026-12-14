@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>海安市美丽乡村数字地图 - 登录页</title>
+    <style>
+      :root {
+        --bg: #eef8f2;
+        --panel: #ffffff;
+        --text: #173227;
+        --muted: #6e8679;
+        --green-1: #2fb56d;
+        --green-2: #4fc985;
+        --line: #dcefe2;
+        --radius: 18px;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+        background:
+          radial-gradient(circle at 85% 10%, rgba(79, 201, 133, 0.2), transparent 35%),
+          radial-gradient(circle at 20% 90%, rgba(255, 138, 51, 0.12), transparent 35%),
+          linear-gradient(180deg, #f7fcf8, #ebf6ef 70%);
+        color: var(--text);
+      }
+
+      .phone {
+        width: 390px;
+        height: 844px;
+        border-radius: 40px;
+        overflow: hidden;
+        background: var(--bg);
+        border: 10px solid #1f2a23;
+        box-shadow: 0 28px 60px rgba(17, 35, 26, 0.35);
+        position: relative;
+      }
+
+      .phone::before {
+        content: "";
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 30px;
+        border-radius: 0 0 16px 16px;
+        background: #1f2a23;
+        z-index: 20;
+      }
+
+      .app {
+        height: 100%;
+        display: grid;
+        align-content: start;
+        padding: 48px 18px 22px;
+        gap: 14px;
+      }
+
+      .back {
+        width: 34px;
+        height: 34px;
+        border: none;
+        border-radius: 50%;
+        background: #fff;
+        color: #355446;
+        box-shadow: 0 3px 10px rgba(22, 62, 41, 0.08);
+      }
+
+      .hero {
+        margin-top: 6px;
+        background: linear-gradient(150deg, rgba(47, 181, 109, 0.98), rgba(79, 201, 133, 0.95));
+        border-radius: 22px;
+        padding: 18px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        right: -28px;
+        bottom: -32px;
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.15);
+      }
+
+      .title { font-size: 24px; font-weight: 700; position: relative; z-index: 1; }
+      .sub { margin-top: 6px; font-size: 12px; opacity: 0.94; position: relative; z-index: 1; }
+
+      .card {
+        background: var(--panel);
+        border-radius: var(--radius);
+        border: 1px solid rgba(47, 181, 109, 0.08);
+        box-shadow: 0 4px 16px rgba(16, 59, 38, 0.05);
+        padding: 14px;
+      }
+
+      .section-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #355a49;
+      }
+
+      .label { font-size: 12px; font-weight: 700; color: #4f6d5f; }
+
+      .field {
+        margin-top: 7px;
+        height: 42px;
+        border-radius: 10px;
+        border: 1px solid #dce8e1;
+        background: #f6f9f7;
+        padding: 0 12px;
+        width: 100%;
+        font-size: 13px;
+        color: #284737;
+      }
+
+      .row {
+        margin-top: 10px;
+        display: grid;
+        grid-template-columns: 1fr 110px;
+        gap: 8px;
+      }
+
+      .code-btn {
+        border: none;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #1f8b59;
+        background: #e8f8ef;
+      }
+
+      .submit {
+        margin-top: 14px;
+        width: 100%;
+        border: none;
+        border-radius: 999px;
+        padding: 11px 12px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(90deg, var(--green-1), var(--green-2));
+      }
+
+      .wechat {
+        margin-top: 10px;
+        width: 100%;
+        border: none;
+        border-radius: 999px;
+        padding: 11px 12px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #1f8b59;
+        background: #e8f8ef;
+      }
+
+      .or {
+        margin-top: 12px;
+        text-align: center;
+        font-size: 11px;
+        color: #7a9388;
+      }
+
+      .tip {
+        margin-top: 10px;
+        font-size: 11px;
+        color: #6f887b;
+        line-height: 1.45;
+      }
+
+      .wechat-sheet-mask {
+        position: absolute;
+        inset: 0;
+        z-index: 80;
+        background: rgba(8, 20, 14, 0.42);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+      }
+
+      .wechat-sheet-mask.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .wechat-sheet {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        z-index: 81;
+        border-radius: 16px;
+        background: #fff;
+        border: 1px solid #e0ebe4;
+        box-shadow: 0 12px 32px rgba(16, 59, 38, 0.2);
+        transform: translateY(120%);
+        transition: transform 0.24s ease;
+        overflow: hidden;
+      }
+
+      .wechat-sheet.show {
+        transform: translateY(0);
+      }
+
+      .wechat-sheet-head {
+        padding: 12px 14px 8px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #2f5041;
+        border-bottom: 1px solid #eef4f0;
+      }
+
+      .wechat-account {
+        width: 100%;
+        border: none;
+        background: #fff;
+        text-align: left;
+        padding: 12px 14px;
+        border-bottom: 1px solid #eef4f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .wechat-account:last-of-type {
+        border-bottom: none;
+      }
+
+      .wechat-account:active {
+        background: #f5faf7;
+      }
+
+      .wechat-account-name {
+        font-size: 14px;
+        font-weight: 700;
+        color: #1e3c30;
+      }
+
+      .wechat-account-meta {
+        margin-top: 3px;
+        font-size: 11px;
+        color: #6f897c;
+      }
+
+      .wechat-account-arrow {
+        color: #7f968b;
+        font-size: 16px;
+        flex-shrink: 0;
+      }
+
+      .wechat-sheet-cancel {
+        width: 100%;
+        border: none;
+        border-top: 1px solid #eef4f0;
+        background: #fff;
+        color: #4d695b;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 12px 0;
+      }
+
+      .wechat-sheet-cancel:active {
+        background: #f5faf7;
+      }
+
+      .wechat-auth {
+        position: absolute;
+        left: 18px;
+        right: 18px;
+        top: 50%;
+        z-index: 82;
+        transform: translateY(-50%) scale(0.95);
+        opacity: 0;
+        pointer-events: none;
+        transition: transform 0.2s ease, opacity 0.2s ease;
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid #e0ebe4;
+        box-shadow: 0 14px 36px rgba(16, 59, 38, 0.22);
+        padding: 14px;
+      }
+
+      .wechat-auth.show {
+        transform: translateY(-50%) scale(1);
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .wechat-auth-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #1e3d30;
+      }
+
+      .wechat-auth-sub {
+        margin-top: 6px;
+        font-size: 12px;
+        color: #5d7c6d;
+        line-height: 1.5;
+      }
+
+      .wechat-auth-perm {
+        margin-top: 10px;
+        padding: 9px 10px;
+        border: 1px solid #e6efe9;
+        border-radius: 10px;
+        background: #f8fbf9;
+        font-size: 12px;
+        color: #315243;
+        line-height: 1.6;
+      }
+
+      .wechat-auth-actions {
+        margin-top: 12px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .wechat-auth-btn {
+        border: none;
+        border-radius: 10px;
+        padding: 10px 0;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .wechat-auth-cancel {
+        background: #edf4ef;
+        color: #4f6d5f;
+      }
+
+      .wechat-auth-confirm {
+        background: #07c160;
+        color: #fff;
+      }
+
+      .wechat-auth-confirm:disabled {
+        background: #9edebc;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="phone">
+      <main class="app">
+        <button class="back" aria-label="返回" id="backBtn">←</button>
+
+        <section class="hero">
+          <div class="title">登录</div>
+          <div class="sub">支持手机号验证码与微信授权登录</div>
+        </section>
+
+        <section class="card">
+          <div class="section-title">手机号登录</div>
+          <label class="label" for="mobile" style="margin-top: 10px; display: block">手机号</label>
+          <input class="field" id="mobile" type="tel" placeholder="请输入手机号" />
+
+          <div class="row">
+            <input class="field" id="code" type="text" placeholder="请输入验证码" />
+            <button class="code-btn" id="codeBtn" type="button">获取验证码</button>
+          </div>
+
+          <button class="submit" id="loginSubmit" type="button">手机号登录</button>
+
+          <div class="or">或</div>
+          <button class="wechat" id="wechatLogin" type="button">微信授权登录</button>
+          <div class="tip">登录后可编辑昵称和头像，并在个人中心查看收藏景点/商户与历史浏览记录。</div>
+        </section>
+      </main>
+
+      <div class="wechat-sheet-mask" id="wechatSheetMask"></div>
+      <section class="wechat-sheet" id="wechatSheet" aria-label="微信授权账号选择">
+        <div class="wechat-sheet-head">请选择微信账号授权登录</div>
+        <button class="wechat-account" type="button" data-wechat-name="微信用户A" data-wechat-seed="aigc01" data-wechat-mobile="13800138001">
+          <span>
+            <span class="wechat-account-name">微信用户A</span>
+            <span class="wechat-account-meta">海安农业局服务号 · 已绑定 138****8001</span>
+          </span>
+          <span class="wechat-account-arrow">›</span>
+        </button>
+        <button class="wechat-account" type="button" data-wechat-name="微信用户B" data-wechat-seed="aigc02" data-wechat-mobile="13900139002">
+          <span>
+            <span class="wechat-account-name">微信用户B</span>
+            <span class="wechat-account-meta">最近登录账号 · 已绑定 139****9002</span>
+          </span>
+          <span class="wechat-account-arrow">›</span>
+        </button>
+        <button class="wechat-sheet-cancel" id="wechatSheetCancel" type="button">取消</button>
+      </section>
+
+      <section class="wechat-auth" id="wechatAuthDialog" aria-label="微信授权确认">
+        <div class="wechat-auth-title">微信授权登录</div>
+        <div class="wechat-auth-sub" id="wechatAuthSub">海安农业局 申请使用你的微信信息登录</div>
+        <div class="wechat-auth-perm">
+          将获取：昵称、头像<br />
+          用于：完善个人中心展示与登录态识别
+        </div>
+        <div class="wechat-auth-actions">
+          <button class="wechat-auth-btn wechat-auth-cancel" id="wechatAuthCancel" type="button">取消</button>
+          <button class="wechat-auth-btn wechat-auth-confirm" id="wechatAuthConfirm" type="button">同意</button>
+        </div>
+      </section>
+    </div>
+    <script src="../../_shared/feedback.js"></script>
+    <script>
+      function getRedirectUrl(defaultUrl) {
+        const params = new URLSearchParams(location.search);
+        const from = params.get("from");
+        if (from) {
+          try { return decodeURIComponent(from); } catch (e) { return defaultUrl; }
+        }
+        if (document.referrer && document.referrer !== location.href) {
+          return document.referrer;
+        }
+        return defaultUrl;
+      }
+
+      const loginRedirectUrl = getRedirectUrl("../profile-390x844/index.html");
+      const backBtn = document.getElementById("backBtn");
+      if (backBtn) backBtn.addEventListener("click", () => { location.href = loginRedirectUrl; });
+
+      const codeBtn = document.getElementById("codeBtn");
+      const submitBtn = document.getElementById("loginSubmit");
+      const wechatBtn = document.getElementById("wechatLogin");
+      const wechatSheet = document.getElementById("wechatSheet");
+      const wechatSheetMask = document.getElementById("wechatSheetMask");
+      const wechatSheetCancel = document.getElementById("wechatSheetCancel");
+      const wechatAuthDialog = document.getElementById("wechatAuthDialog");
+      const wechatAuthSub = document.getElementById("wechatAuthSub");
+      const wechatAuthCancel = document.getElementById("wechatAuthCancel");
+      const wechatAuthConfirm = document.getElementById("wechatAuthConfirm");
+      const mobile = document.getElementById("mobile");
+      const code = document.getElementById("code");
+      let timer = null;
+      let sec = 0;
+      let wechatPending = false;
+      let wechatSheetOpen = false;
+      let wechatAuthOpen = false;
+      let selectedWechatAccount = null;
+
+      function startCount() {
+        sec = 60;
+        codeBtn.disabled = true;
+        codeBtn.textContent = `${sec}s`;
+        timer = setInterval(() => {
+          sec -= 1;
+          codeBtn.textContent = sec > 0 ? `${sec}s` : "获取验证码";
+          if (sec <= 0) {
+            clearInterval(timer);
+            codeBtn.disabled = false;
+          }
+        }, 1000);
+      }
+
+      function loginSuccess(payload) {
+        localStorage.setItem("ha_login", "1");
+        localStorage.setItem("ha_login_type", payload.type);
+        localStorage.setItem("ha_login_at", String(Date.now()));
+        if (payload.mobile) {
+          localStorage.setItem("ha_user_mobile", payload.mobile);
+        }
+        if (!localStorage.getItem("ha_user_name")) {
+          localStorage.setItem("ha_user_name", payload.name);
+        }
+        if (payload.avatar && !localStorage.getItem("ha_user_avatar")) {
+          localStorage.setItem("ha_user_avatar", payload.avatar);
+        }
+        location.href = loginRedirectUrl;
+      }
+
+      function startWechatMockAuth(account) {
+        if (wechatPending) return;
+        wechatPending = true;
+        closeWechatAuthDialog();
+        wechatBtn.disabled = true;
+        wechatBtn.textContent = "授权中...";
+        wechatAuthConfirm.disabled = true;
+        wechatAuthConfirm.textContent = "授权中...";
+        miniToast("正在模拟微信授权");
+
+        setTimeout(() => {
+          const name = account && account.name ? account.name : "微信用户";
+          const seed = account && account.seed ? account.seed : String(Date.now()).slice(-4);
+          const mobile = account && account.mobile ? account.mobile : "";
+          loginSuccess({
+            type: "wechat",
+            name: name,
+            mobile: mobile,
+            avatar: `https://picsum.photos/seed/wechat-haian-${seed}/120/120`
+          });
+        }, 800);
+      }
+
+      function openWechatSheet() {
+        if (wechatPending || wechatSheetOpen || wechatAuthOpen) return;
+        wechatSheetOpen = true;
+        wechatSheetMask.classList.add("show");
+        wechatSheet.classList.add("show");
+      }
+
+      function closeWechatSheet() {
+        wechatSheetOpen = false;
+        wechatSheet.classList.remove("show");
+        if (!wechatAuthOpen) {
+          wechatSheetMask.classList.remove("show");
+        }
+      }
+
+      function openWechatAuthDialog(account) {
+        selectedWechatAccount = account;
+        const mobileText = account.mobile ? `（绑定手机号 ${account.mobile.slice(0, 3)}****${account.mobile.slice(-4)}）` : "";
+        wechatAuthSub.textContent = `海安农业局申请使用“${account.name}”的微信信息登录${mobileText}`;
+        wechatAuthOpen = true;
+        wechatSheetMask.classList.add("show");
+        wechatAuthDialog.classList.add("show");
+      }
+
+      function closeWechatAuthDialog() {
+        wechatAuthOpen = false;
+        wechatAuthDialog.classList.remove("show");
+        wechatAuthConfirm.disabled = false;
+        wechatAuthConfirm.textContent = "同意";
+        if (!wechatSheetOpen) {
+          wechatSheetMask.classList.remove("show");
+        }
+      }
+
+      document.addEventListener("click", (event) => {
+        const target = event.target.closest("[data-link]");
+        if (target) {
+          location.href = target.dataset.link;
+          return;
+        }
+
+        if (event.target === codeBtn) {
+          if (!/^1\d{10}$/.test(mobile.value.trim())) {
+            miniToast("请输入正确手机号");
+            return;
+          }
+          startCount();
+          return;
+        }
+
+        if (event.target === submitBtn) {
+          const phoneVal = mobile.value.trim();
+          if (!/^1\d{10}$/.test(phoneVal)) {
+            miniToast("请输入正确手机号");
+            return;
+          }
+          if (!/^\d{4,6}$/.test(code.value.trim())) {
+            miniToast("请输入4-6位验证码");
+            return;
+          }
+          loginSuccess({
+            type: "phone",
+            mobile: phoneVal,
+            name: `海安用户${phoneVal.slice(-4)}`
+          });
+          return;
+        }
+
+        if (event.target === wechatBtn) {
+          openWechatSheet();
+          return;
+        }
+
+        if (event.target === wechatSheetMask || event.target === wechatSheetCancel) {
+          if (wechatAuthOpen) {
+            closeWechatAuthDialog();
+          } else {
+            closeWechatSheet();
+          }
+          return;
+        }
+
+        const wechatAccount = event.target.closest("[data-wechat-name]");
+        if (wechatAccount) {
+          const accountName = wechatAccount.dataset.wechatName || "微信用户";
+          const accountSeed = wechatAccount.dataset.wechatSeed || String(Date.now()).slice(-4);
+          const accountMobile = wechatAccount.dataset.wechatMobile || "";
+          closeWechatSheet();
+          openWechatAuthDialog({
+            name: accountName,
+            seed: accountSeed,
+            mobile: accountMobile
+          });
+          return;
+        }
+
+        if (event.target === wechatAuthCancel) {
+          closeWechatAuthDialog();
+          miniToast("已取消微信授权");
+          return;
+        }
+
+        if (event.target === wechatAuthConfirm) {
+          if (!selectedWechatAccount) return;
+          startWechatMockAuth(selectedWechatAccount);
+        }
+      });
+    </script>
+  </body>
+</html>

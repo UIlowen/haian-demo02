@@ -1,0 +1,2179 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>海安市美丽乡村数字地图 - 景点详情页</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" />
+    <style>
+      :root {
+        --bg: #eef8f2;
+        --panel: #ffffff;
+        --text: #173227;
+        --muted: #6e8679;
+        --green-1: #2fb56d;
+        --green-2: #4fc985;
+        --orange-1: #ff8a33;
+        --orange-bg: #fff4e8;
+        --pink-bg: #fff0f3;
+        --line: #dcefe2;
+        --radius: 18px;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+        background:
+          radial-gradient(circle at 85% 10%, rgba(79, 201, 133, 0.2), transparent 35%),
+          radial-gradient(circle at 20% 90%, rgba(255, 138, 51, 0.12), transparent 35%),
+          linear-gradient(180deg, #f7fcf8, #ebf6ef 70%);
+        color: var(--text);
+      }
+
+      .phone {
+        width: 390px;
+        height: 844px;
+        border-radius: 40px;
+        overflow: hidden;
+        background: var(--bg);
+        border: 10px solid #1f2a23;
+        box-shadow: 0 28px 60px rgba(17, 35, 26, 0.35);
+        position: relative;
+      }
+
+      .phone::before {
+        content: "";
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 30px;
+        border-radius: 0 0 16px 16px;
+        background: #1f2a23;
+        z-index: 20;
+      }
+
+      .app {
+        --collapse: 0;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        position: relative;
+      }
+
+      .panel {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* ========== 顶部导航栏（全局通用） ========== */
+      .hero {
+        height: 236px;
+        min-height: 104px;
+        position: relative;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+
+      .hero img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 82px;
+        background: linear-gradient(180deg, rgba(18, 44, 31, 0) 0%, rgba(18, 44, 31, 0.46) 100%);
+        z-index: 2;
+      }
+
+      /* 顶部导航栏按钮 */
+      .topbar {
+        position: absolute;
+        top: 38px;
+        left: 14px;
+        right: 14px;
+        z-index: 6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .icon-btn {
+        width: 34px;
+        height: 34px;
+        border: none;
+        border-radius: 50%;
+        color: #fff;
+        background: rgba(22, 52, 40, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.36);
+        backdrop-filter: blur(6px);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        font-size: 18px;
+      }
+
+      .icon-btn:hover {
+        background: rgba(22, 52, 40, 0.6);
+      }
+
+      .icon-btn:active {
+        transform: scale(0.95);
+      }
+
+      .more-menu {
+        position: absolute;
+        top: 80px;
+        right: 14px;
+        z-index: 25;
+        background: rgba(21, 59, 40, 0.92);
+        backdrop-filter: blur(8px);
+        border-radius: 12px;
+        padding: 6px 0;
+        min-width: 100px;
+        opacity: 0;
+        transform: translateY(-10px);
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+      }
+
+      .more-menu.open {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+
+      .more-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        color: #fff;
+        font-size: 13px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .more-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .more-item i {
+        font-size: 16px;
+      }
+
+      /* 头图下方操作区：点赞、收藏按钮 */
+      .hero-actions {
+        position: absolute;
+        right: 20px;
+        bottom: 12px;
+        z-index: 12;
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+      }
+
+      .hero-action {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        border: 1px solid #d5e3db;
+        border-radius: 999px;
+        min-width: 88px;
+        padding: 8px 12px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #234235;
+        background: #ffffff;
+        cursor: pointer;
+        transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      }
+
+      .hero-action i {
+        font-size: 17px;
+        line-height: 1;
+        display: block;
+      }
+
+      .hero-action.active {
+        color: #fff;
+        background: #2fb56d;
+        border-color: #2fb56d;
+      }
+
+      .hero-action:active {
+        transform: scale(0.95);
+      }
+
+      .hero-action.bump {
+        animation: btn-bump 0.28s ease;
+      }
+
+      @keyframes btn-bump {
+        0% { transform: scale(1); }
+        40% { transform: scale(0.93); }
+        100% { transform: scale(1); }
+      }
+
+      /* ========== 内容区域 ========== */
+      .content {
+        margin-top: -30px;
+        flex: 1;
+        min-height: 0;
+        border-radius: 22px 22px 0 0;
+        background: var(--bg);
+        padding: 20px 14px 96px;
+        display: grid;
+        align-content: start;
+        gap: 12px;
+        overflow-y: auto;
+        scrollbar-width: none;
+        position: relative;
+        z-index: 8;
+      }
+
+      .content::-webkit-scrollbar { display: none; }
+
+      .card {
+        background: var(--panel);
+        border-radius: var(--radius);
+        border: 1px solid rgba(47, 181, 109, 0.08);
+        box-shadow: 0 4px 16px rgba(16, 59, 38, 0.05);
+        padding: 14px;
+      }
+
+      /* ========== 基础信息卡片（核心模块） ========== */
+      .info-card {
+        padding: 16px;
+      }
+
+      .info-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .info-title {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .scenic-name {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.3;
+      }
+
+      .scenic-type {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--orange-bg);
+        color: var(--orange-1);
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .scenic-subcat {
+        display: inline-block;
+        margin-left: 4px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #e5f7ed;
+        color: #1f8b59;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .meta-rating-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+
+      .rating-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: #fff4e8;
+        color: #e67617;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .rating-pill i {
+        color: #ff8a33;
+        font-size: 12px;
+      }
+
+      .feature-tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: #eefaf3;
+        border: 1px solid #ccebd9;
+        color: #1f7b4f;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      /* ========== 基础信息区 ========== */
+      .basic-info-box {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid #e9f3ed;
+        display: grid;
+        gap: 8px;
+      }
+
+      .basic-info-highlight {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #eefaf3, #fff6ec);
+        border: 1px solid #d7eee1;
+      }
+
+      .basic-info-highlight .bi-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #1e7a4a;
+      }
+
+      .basic-info-highlight .bi-label i {
+        font-size: 15px;
+        color: var(--green-1);
+      }
+
+      .basic-info-highlight .bi-val {
+        font-size: 13px;
+        font-weight: 800;
+        color: #173227;
+      }
+
+      .basic-info-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        padding: 4px 2px;
+      }
+
+      .basic-info-row .bi-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+
+      .basic-info-row .bi-label i {
+        font-size: 14px;
+        color: var(--green-1);
+      }
+
+      .basic-info-row .bi-val {
+        color: var(--text);
+        font-weight: 600;
+        text-align: right;
+        word-break: break-all;
+      }
+
+      .basic-info-row .bi-val.ticket-val {
+        color: #d96b14;
+        font-weight: 700;
+      }
+
+      .basic-info-row .bi-val a {
+        color: #1f8b59;
+        text-decoration: none;
+        font-weight: 700;
+      }
+
+      /* ========== 推荐体验区 ========== */
+      .signature-list {
+        margin-top: 10px;
+        display: grid;
+        gap: 8px;
+      }
+
+      .signature-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 12px;
+        border-radius: 12px;
+        background: #f5fbf7;
+        border: 1px solid #e0f0e6;
+        font-size: 13px;
+        font-weight: 600;
+        color: #1d4433;
+      }
+
+      .signature-item i {
+        font-size: 15px;
+        color: var(--orange-1);
+        flex-shrink: 0;
+      }
+
+      /* ========== 评论星级选择与展示 ========== */
+      .star-picker {
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .star-picker-stars {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .star-btn {
+        border: none;
+        background: transparent;
+        padding: 0;
+        font-size: 18px;
+        line-height: 1;
+        color: #d4e2da;
+        cursor: pointer;
+        transition: transform 0.15s ease, color 0.15s ease;
+      }
+
+      .star-btn.active {
+        color: #ff9838;
+      }
+
+      .star-btn:active {
+        transform: scale(1.15);
+      }
+
+      .star-score-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #e67617;
+        margin-left: 2px;
+      }
+
+      .comment-stars {
+        margin-top: 4px;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        font-size: 12px;
+        color: #ff9838;
+        font-weight: 700;
+      }
+
+      .comment-stars .star-num {
+        color: #e67617;
+        font-size: 11px;
+        margin-left: 3px;
+      }
+
+      .nav-btn {
+        width: 40px;
+        height: 40px;
+        border: none;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--green-1), var(--green-2));
+        color: #fff;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(47, 181, 109, 0.25);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        flex-shrink: 0;
+      }
+
+      .nav-btn:active {
+        transform: scale(0.95);
+      }
+
+      .nav-btn i {
+        font-size: 18px;
+      }
+
+      .distance-info {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+
+      .distance-info i {
+        font-size: 14px;
+        color: var(--green-1);
+      }
+
+      .address-info {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .address-info i {
+        font-size: 14px;
+        color: var(--green-1);
+        margin-top: 2px;
+        flex-shrink: 0;
+      }
+
+      .vr-inline-entry {
+        margin-top: 12px;
+        width: 100%;
+        height: 40px;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--green-1), var(--green-2));
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+      }
+
+      .vr-inline-entry i {
+        font-size: 16px;
+      }
+
+      /* ========== 客流数据模块（景区专属） ========== */
+      .visitor-card {
+        background: var(--pink-bg);
+        border-color: rgba(255, 154, 168, 0.2);
+        box-shadow: 0 4px 16px rgba(255, 154, 168, 0.08);
+      }
+
+      .visitor-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .section-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .section-title i {
+        font-size: 16px;
+        color: var(--green-1);
+      }
+
+      .visitor-count {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .visitor-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ff9aa2, #ffb7c5);
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 16px;
+      }
+
+      .visitor-value {
+        font-size: 28px;
+        font-weight: 800;
+        color: #ff6b8a;
+        line-height: 1;
+      }
+
+      .visitor-unit {
+        font-size: 12px;
+        color: #ff9aa2;
+        font-weight: 600;
+        margin-left: 2px;
+      }
+
+      .visitor-trend {
+        margin-left: auto;
+        font-size: 11px;
+        color: #4a9a6f;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+      }
+
+      .visitor-trend.trend-up {
+        color: #4a9a6f;
+      }
+
+      .visitor-trend.trend-down {
+        color: var(--orange-1);
+      }
+
+      /* ========== 详情介绍模块 ========== */
+      .detail-text {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.8;
+        margin-top: 8px;
+        text-align: justify;
+      }
+
+      .comments-card {
+        padding: 12px;
+      }
+
+      .comments-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #173227;
+      }
+
+      .comment-compose {
+        margin-top: 10px;
+        display: grid;
+        grid-template-columns: 1fr 92px;
+        gap: 8px;
+      }
+
+      .comment-input {
+        height: 44px;
+        border: 1px solid #c6ddd1;
+        border-radius: 999px;
+        background: #fff;
+        padding: 0 14px;
+        font-size: 13px;
+        color: #284737;
+        outline: none;
+      }
+
+      .comment-send {
+        height: 44px;
+        border: none;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #8fdab1, #72cf9f);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .reply-hint {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #d06e20;
+        display: none;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .reply-cancel {
+        color: #8fa59a;
+        cursor: pointer;
+      }
+
+      .comments-list {
+        margin-top: 10px;
+        display: grid;
+        gap: 10px;
+      }
+
+      .comment-item {
+        border: 1px solid #d3e5db;
+        border-radius: 14px;
+        background: #fff;
+        padding: 12px;
+      }
+
+      .comment-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .comment-user {
+        font-size: 17px;
+        font-weight: 700;
+        color: #173227;
+      }
+
+      .comment-time {
+        font-size: 12px;
+        color: #7f988c;
+      }
+
+      .comment-text {
+        margin-top: 6px;
+        font-size: 13px;
+        color: #446c5a;
+        line-height: 1.6;
+      }
+
+      .comment-reply-btn {
+        margin-top: 8px;
+        border: none;
+        border-radius: 999px;
+        background: #fff1e4;
+        color: #c96a1d;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 6px 12px;
+      }
+
+      .official-reply {
+        margin-top: 8px;
+        border-radius: 12px;
+        background: #eef4f0;
+        color: #4d6c5f;
+        padding: 8px 10px;
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      .more-comments {
+        margin-top: 10px;
+        width: 100%;
+        height: 42px;
+        border: none;
+        border-radius: 14px;
+        background: #dce9e1;
+        color: #1c9c58;
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      /* ========== VR导览模块（景区专属） ========== */
+      .vr-card {
+        padding: 0;
+        overflow: hidden;
+      }
+
+      .vr-cover {
+        position: relative;
+        width: 100%;
+        height: 160px;
+        background: url("https://picsum.photos/id/1040/800/400") center/cover no-repeat;
+        cursor: pointer;
+        overflow: hidden;
+      }
+
+      .vr-cover::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(15, 39, 28, 0.06), rgba(15, 39, 28, 0.44));
+      }
+
+      .vr-play-btn {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 52px;
+        height: 52px;
+        border: none;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.95);
+        color: var(--green-1);
+        font-size: 20px;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        z-index: 2;
+      }
+
+      .vr-play-btn:active {
+        transform: translate(-50%, -50%) scale(0.9);
+      }
+
+      .vr-label {
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        bottom: 12px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(21, 59, 40, 0.7);
+        backdrop-filter: blur(4px);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        text-align: center;
+        z-index: 2;
+      }
+
+      /* VR 全屏容器 */
+      .panorama-fullscreen {
+        position: absolute;
+        inset: 0;
+        z-index: 100;
+        background: #000;
+        display: none;
+        flex-direction: column;
+      }
+
+      .panorama-fullscreen.open {
+        display: flex;
+      }
+
+      .panorama-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 44px 14px 10px;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.6), transparent);
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        z-index: 102;
+      }
+
+      .panorama-title {
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .panorama-close {
+        width: 30px;
+        height: 30px;
+        border: none;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(4px);
+        color: #fff;
+        font-size: 14px;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+      }
+
+      .panorama-hint {
+        position: absolute;
+        left: 50%;
+        bottom: 80px;
+        transform: translateX(-50%);
+        z-index: 102;
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 11px;
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(4px);
+        pointer-events: none;
+        transition: opacity 0.5s ease;
+      }
+
+      #panoramaViewer {
+        flex: 1;
+        width: 100%;
+      }
+
+      /* ========== 底部固定操作栏 ========== */
+      .bottom-bar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 76px;
+        background: rgba(255, 255, 255, 0.96);
+        border-top: 1px solid #d9ece0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 0 14px calc(16px + env(safe-area-inset-bottom, 0));
+        z-index: 50;
+        box-shadow: 0 -4px 14px rgba(17, 54, 35, 0.05);
+      }
+
+      .call-btn {
+        flex: 0 0 124px;
+        height: 44px;
+        border: 1.5px solid var(--orange-1);
+        border-radius: 999px;
+        background: #fff7ef;
+        color: #d96b14;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        cursor: pointer;
+        transition: transform 0.2s ease, background 0.2s ease;
+      }
+
+      .call-btn:active {
+        transform: scale(0.97);
+      }
+
+      .call-btn i {
+        font-size: 16px;
+      }
+
+      .link-btn {
+        flex: 1;
+        height: 44px;
+        border: none;
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--green-1), var(--green-2));
+        color: #fff;
+        font-size: 15px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(47, 181, 109, 0.3);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .link-btn:active {
+        transform: scale(0.98);
+      }
+
+      .link-btn i {
+        font-size: 18px;
+      }
+
+      /* ========== Toast 提示 ========== */
+      .action-toast {
+        position: absolute;
+        left: 50%;
+        top: 54px;
+        transform: translate(-50%, -10px);
+        min-width: 116px;
+        text-align: center;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #fff;
+        background: rgba(21, 59, 40, 0.76);
+        backdrop-filter: blur(5px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.22s ease, transform 0.22s ease;
+        z-index: 30;
+      }
+
+      .action-toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      /* ========== 浮动数字动画 ========== */
+      .count-float {
+        position: absolute;
+        top: -12px;
+        right: 20px;
+        font-size: 12px;
+        font-weight: 800;
+        color: #ff5a7a;
+        pointer-events: none;
+        animation: float-up 0.62s ease forwards;
+      }
+
+      .count-float.down { color: #7f9489; }
+
+      @keyframes float-up {
+        0% { opacity: 0; transform: translateY(6px); }
+        25% { opacity: 1; transform: translateY(0); }
+        100% { opacity: 0; transform: translateY(-16px); }
+      }
+    
+      .nav-inline {
+        border: none;
+        background: none;
+        padding: 0 0 0 6px;
+        color: #1c8454;
+        font-size: 16px;
+        vertical-align: -2px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+    
+      /* ========== 评论入口 + 写评论弹框 ========== */
+      .comments-head {
+        display: flex; align-items: center; justify-content: space-between;
+      }
+      .write-comment-btn {
+        border: none; background: #e2f5ec; color: #1c8454;
+        font-size: 13px; font-weight: 700; padding: 7px 14px; border-radius: 999px; cursor: pointer;
+      }
+      .comment-entry {
+        margin-top: 12px; display: flex; align-items: center; gap: 10px;
+        background: #f4f8f5; border: 1px solid #e2ebe6; border-radius: 999px;
+        padding: 6px 6px 6px 16px; cursor: pointer;
+      }
+      .comment-entry-placeholder { flex: 1; font-size: 13px; color: #8fa59a; }
+      .comment-entry-action {
+        background: linear-gradient(135deg, #2fb56d, #1c8454); color: #fff;
+        font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 999px;
+      }
+      .comment-sheet-overlay {
+        position: absolute; inset: 0; z-index: 1200; background: rgba(0,0,0,0);
+        pointer-events: none; transition: background .25s; overflow: hidden; border-radius: 40px;
+      }
+      .comment-sheet-overlay.open { background: rgba(0,0,0,.45); pointer-events: auto; }
+      .comment-sheet {
+        position: absolute; left: 0; right: 0; bottom: 0; background: #fff;
+        border-radius: 20px 20px 0 0; padding: 0 18px 26px;
+        transform: translateY(105%); transition: transform .28s cubic-bezier(.32,.72,0,1);
+      }
+      .comment-sheet-overlay.open .comment-sheet { transform: translateY(0); }
+      .comment-sheet-handle { width: 40px; height: 4px; border-radius: 2px; background: #d0dbd5; margin: 12px auto 0; }
+      .comment-sheet-head {
+        display: flex; align-items: center; justify-content: space-between; padding: 14px 0 6px;
+      }
+      .comment-sheet-cancel { border: none; background: none; font-size: 14px; color: #8fa59a; cursor: pointer; padding: 4px 0; }
+      .comment-sheet-title { font-size: 16px; font-weight: 700; color: #173227; }
+      .comment-sheet-publish {
+        border: none; background: linear-gradient(135deg, #2fb56d, #1c8454); color: #fff;
+        font-size: 14px; font-weight: 700; padding: 8px 20px; border-radius: 999px; cursor: pointer;
+      }
+      .comment-sheet-publish:disabled { background: #cfe3d8; cursor: default; }
+      .comment-rating-row {
+        display: flex; align-items: center; gap: 10px; padding: 12px 0 4px;
+      }
+      .comment-rating-label { font-size: 14px; font-weight: 600; color: #33473c; }
+      .comment-sheet .star-picker-stars { display: flex; gap: 2px; }
+      .comment-sheet .star-btn { font-size: 30px; line-height: 1; padding: 2px; }
+      .comment-sheet .star-score-label { font-size: 13px; font-weight: 700; color: #e67617; }
+      .comment-textarea-wrap { position: relative; margin-top: 12px; }
+      .comment-textarea {
+        width: 100%; box-sizing: border-box; height: 110px; resize: none;
+        border: 1px solid #e2ebe6; border-radius: 14px; background: #f8faf9;
+        padding: 12px 14px 26px; font-size: 14px; line-height: 1.6; color: #284737; outline: none;
+        font-family: inherit;
+      }
+      .comment-textarea:focus { border-color: #2fb56d; background: #fff; }
+      .comment-counter {
+        position: absolute; right: 12px; bottom: 10px; font-size: 11px; color: #a8bcb1;
+      }
+      .comment-quick-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .comment-quick-tag {
+        border: 1px solid #e2ebe6; background: #f8faf9; color: #4a6358;
+        font-size: 12px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+      }
+      .comment-quick-tag:active { background: #e2f5ec; color: #1c8454; border-color: #b8dcc7; }
+    
+      /* 评分行美化 */
+      .comment-rating-row {
+        flex-direction: column; align-items: center; gap: 8px;
+        padding: 16px 0 6px;
+      }
+      .comment-rating-label { font-size: 13px; color: #8fa59a; font-weight: 500; letter-spacing: 2px; }
+      .comment-sheet .star-picker-stars { gap: 8px; }
+      .comment-sheet .star-btn {
+        font-size: 26px; padding: 0; border: none; background: none; cursor: pointer;
+        color: #e1ebe4; line-height: 1;
+        transition: transform .18s ease, color .18s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .comment-sheet .star-btn.active {
+        color: #ff9a3c;
+        text-shadow: 0 2px 8px rgba(255, 154, 60, .35);
+        transform: scale(1.08);
+      }
+      .comment-sheet .star-btn:active { transform: scale(1.28); }
+      .comment-sheet .star-score-label {
+        font-size: 12px; font-weight: 700; color: #e67617;
+        background: #fff3e6; padding: 4px 14px; border-radius: 999px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="phone">
+      <div class="app">
+        <div class="action-toast" id="actionToast" aria-live="polite"></div>
+
+        <main class="panel">
+          <!-- ========== 顶部导航栏（全局通用） ========== -->
+          <section class="hero">
+            <img id="scenicHeroImage" src="https://picsum.photos/id/1011/1080/720" alt="景点封面" />
+            <div class="topbar">
+              <button class="icon-btn" aria-label="返回" id="backBtn">
+                <i class="ri-arrow-left-line"></i>
+              </button>
+              <button class="icon-btn" aria-label="更多" id="moreBtn">
+                <i class="ri-more-line"></i>
+              </button>
+            </div>
+
+            <!-- 更多菜单 -->
+            <div class="more-menu" id="moreMenu">
+              <div class="more-item" data-action="share">
+                <i class="ri-share-line"></i>
+                分享
+              </div>
+              <div class="more-item" data-action="feedback">
+                <i class="ri-feedback-line"></i>
+                反馈
+              </div>
+              <div class="more-item" data-action="close">
+                <i class="ri-close-line"></i>
+                关闭
+              </div>
+            </div>
+
+            <!-- 头图下方操作区：点赞、收藏按钮 -->
+            <div class="hero-actions">
+              <button class="hero-action" id="likeBtn" aria-pressed="false" aria-label="点赞">
+                <i class="ri-heart-line"></i>
+                <span id="likeText">点赞</span>
+              </button>
+              <button class="hero-action" id="favBtn" aria-pressed="false" aria-label="收藏">
+                <i class="ri-bookmark-line"></i>
+                <span id="favText">收藏</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- ========== 内容区域 ========== -->
+          <section class="content">
+
+            <!-- ========== 基础信息卡片（核心模块） ========== -->
+            <article class="card info-card">
+              <div class="info-header">
+                <div class="info-title">
+                  <span class="scenic-name" id="scenicName">里下河稻梦田园</span>
+                  <span class="scenic-type" id="scenicType">游玩</span>
+                  <span class="scenic-subcat" id="scenicSubCat">农业观光</span>
+                </div>
+              </div>
+              <div class="meta-rating-row" id="metaRatingRow">
+                <span class="rating-pill">暂无评分</span>
+                <span class="feature-tag">亲子游</span>
+                <span class="feature-tag">稻田观光</span>
+              </div>
+              <div class="distance-info">
+                <i class="ri-map-pin-range-line"></i>
+                <span id="distanceText">曲塘镇 2.1km</span>
+              </div>
+              <div class="basic-info-box">
+                <div class="basic-info-highlight">
+                  <span class="bi-label"><i class="ri-time-line"></i><span id="openTimeLabel">开放时间</span></span>
+                  <span class="bi-val" id="openTimeText">08:30-17:30</span>
+                </div>
+                <div class="basic-info-row">
+                  <span class="bi-label"><i class="ri-ticket-2-line"></i>门票价格</span>
+                  <span class="bi-val ticket-val" id="ticketText">免费</span>
+                </div>
+                <div class="basic-info-row">
+                  <span class="bi-label"><i class="ri-map-pin-line"></i>景点地址</span>
+                  <span class="bi-val"><span id="addressText">海安市曲塘镇稻梦路18号</span> <button class="nav-inline" id="navBtn" type="button" aria-label="导航" title="导航"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4l17.8-7.5c.8-.35.8-1.45 0-1.8L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg></button></span>
+                </div>
+                <div class="basic-info-row">
+                  <span class="bi-label"><i class="ri-phone-line"></i>联系电话</span>
+                  <span class="bi-val"><a id="phoneLink" href="tel:0513-88621088">0513-88621088</a></span>
+                </div>
+              </div>
+              <button class="vr-inline-entry" id="vrEntryBtn" aria-label="VR导览">
+                <i class="ri-vr-line"></i>
+                VR 全景导览
+              </button>
+            </article>
+
+            <!-- ========== 客流数据模块（景区专属） ========== -->
+            <article class="card visitor-card">
+              <div class="visitor-header">
+                <div class="section-title">
+                  <i class="ri-user-line"></i>
+                  客流量
+                </div>
+                <div class="visitor-trend trend-up" id="visitorTrend">
+                  <i class="ri-arrow-up-line"></i>
+                  <span>12%</span>
+                </div>
+              </div>
+              <div class="visitor-count">
+                <div class="visitor-icon">
+                  <i class="ri-group-line"></i>
+                </div>
+                <div class="visitor-value" id="visitorCount">11k</div>
+                <div class="visitor-unit">今日到访</div>
+              </div>
+            </article>
+
+            <!-- ========== 推荐体验模块 ========== -->
+            <article class="card" id="signatureCard">
+              <div class="section-title">
+                <i class="ri-sparkling-2-line"></i>
+                <span id="signatureTitle">推荐体验</span>
+              </div>
+              <div class="signature-list" id="signatureList">
+                <div class="signature-item"><i class="ri-checkbox-circle-fill"></i><span>千亩稻田栈道</span></div>
+                <div class="signature-item"><i class="ri-checkbox-circle-fill"></i><span>亲子农耕体验</span></div>
+                <div class="signature-item"><i class="ri-checkbox-circle-fill"></i><span>稻香观景塔</span></div>
+              </div>
+            </article>
+
+
+            <!-- ========== VR导览模块（景区专属） ========== -->
+            <article class="card vr-card">
+              <div class="vr-cover" id="vrCover">
+                <div class="vr-label">点击查看 VR 全景导览</div>
+                <button class="vr-play-btn" aria-label="进入全景导览">
+                  <i class="ri-play-fill"></i>
+                </button>
+              </div>
+            </article>
+
+            <!-- ========== 详情介绍模块 ========== -->
+            <article class="card">
+              <div class="section-title">
+                <i class="ri-file-text-line"></i>
+                详情介绍
+              </div>
+              <p class="detail-text">
+                里下河稻梦田园位于海安市曲塘镇，以稻作景观和水乡步道为核心，打造集农业观光、亲子体验、水乡慢行为一体的特色景区。景区内拥有千亩稻田观光区、农耕文化体验馆、水乡栈道漫步线等核心景点，四季风光各异。春日油菜花海金黄一片，夏日稻田碧波荡漾，秋日稻穗沉甸，冬日水乡静谧如画。景区配套完善，设有游客服务中心、生态停车场、特色农产品展销区等，是周末短途游、亲子游的理想目的地。
+              </p>
+            </article>
+
+            <article class="card comments-card">
+              <div class="comments-head"><div class="comments-title">评论</div><button class="write-comment-btn" id="writeCommentBtn" type="button">写评论</button></div>
+              <div class="comments-list" id="commentsList">
+                <article class="comment-item" data-comment-id="1">
+                  <div class="comment-head">
+                    <div class="comment-user">陈女士</div>
+                    <div class="comment-time">2分钟前</div>
+                  </div>
+                  <div class="comment-stars">★★★★★<span class="star-num">5.0分</span></div>
+                  <div class="comment-text">夜游灯光很漂亮，栈道拍照很出片。</div>
+                  <button class="comment-reply-btn" data-reply-to="1" data-reply-name="陈女士" type="button">回复</button>
+                  <div class="official-reply" id="comment-replies-1">官方回复：感谢反馈，夜游路线每晚 19:00 开始。</div>
+                </article>
+                <article class="comment-item" data-comment-id="2">
+                  <div class="comment-head">
+                    <div class="comment-user">徐先生</div>
+                    <div class="comment-time">8分钟前</div>
+                  </div>
+                  <div class="comment-stars">★★★★★<span class="star-num">5.0分</span></div>
+                  <div class="comment-text">亲子农耕体验不错，小朋友参与感很强。</div>
+                  <button class="comment-reply-btn" data-reply-to="2" data-reply-name="徐先生" type="button">回复</button>
+                  <div class="official-reply" id="comment-replies-2" style="display:none"></div>
+                </article>
+                <article class="comment-item" data-comment-id="3">
+                  <div class="comment-head">
+                    <div class="comment-user">王先生</div>
+                    <div class="comment-time">30分钟前</div>
+                  </div>
+                  <div class="comment-stars">★★★★☆<span class="star-num">4.0分</span></div>
+                  <div class="comment-text">稻田间骑行很舒服，空气清新，推荐周末来。</div>
+                  <button class="comment-reply-btn" data-reply-to="3" data-reply-name="王先生" type="button">回复</button>
+                  <div class="official-reply" id="comment-replies-3" style="display:none"></div>
+                </article>
+              </div>
+              <button class="more-comments" id="moreCommentsBtn" type="button">查看更多评论（<span id="commentCountText">0</span>条）</button>
+            </article>
+
+          </section>
+        </main>
+
+
+        <!-- ========== 写评论弹框 ========== -->
+        <div class="comment-sheet-overlay" id="commentSheetOverlay">
+          <div class="comment-sheet" id="commentSheet">
+            <div class="comment-sheet-handle"></div>
+            <div class="comment-sheet-head">
+              <button class="comment-sheet-cancel" id="commentSheetCancel" type="button">取消</button>
+              <div class="comment-sheet-title" id="commentSheetTitle">写评论</div>
+              <button class="comment-sheet-publish" id="commentSendBtn" type="button" disabled>发布</button>
+            </div>
+            <div class="comment-rating-row" id="commentRatingRow">
+              <span class="comment-rating-label">为这次体验打分</span>
+              <div class="star-picker-stars" id="starPickerStars">
+                <button class="star-btn active" type="button" data-star="1" aria-label="1星">★</button>
+                <button class="star-btn active" type="button" data-star="2" aria-label="2星">★</button>
+                <button class="star-btn active" type="button" data-star="3" aria-label="3星">★</button>
+                <button class="star-btn active" type="button" data-star="4" aria-label="4星">★</button>
+                <button class="star-btn active" type="button" data-star="5" aria-label="5星">★</button>
+              </div>
+              <span class="star-score-label" id="starScoreLabel">极佳 · 5星</span>
+            </div>
+            <div class="comment-textarea-wrap">
+              <textarea class="comment-textarea" id="commentInput" maxlength="200" placeholder="分享你的真实体验，帮助其他游客…"></textarea>
+              <span class="comment-counter" id="commentCounter">0/200</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== 底部固定操作栏 ========== -->
+        <div class="bottom-bar">
+          <a class="call-btn" id="callBtn" href="tel:0513-88621088">
+            <i class="ri-phone-fill"></i>
+            拨打电话
+          </a>
+          <button class="link-btn" id="linkBtn">
+            <i class="ri-external-link-line"></i>
+            链接直达
+          </button>
+        </div>
+
+        <!-- ========== VR 全屏容器 ========== -->
+        <div class="panorama-fullscreen" id="panoramaFullscreen">
+          <div class="panorama-topbar">
+            <span class="panorama-title" id="panoramaTitle">VR 全景导览 · 里下河稻梦田园</span>
+            <button class="panorama-close" id="panoramaClose" type="button">×</button>
+          </div>
+          <div id="panoramaViewer"></div>
+          <div class="panorama-hint" id="panoramaHint">拖拽查看全景 · 滚轮缩放</div>
+        </div>
+
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+    <script src="../../_shared/poi-fields.js"></script>
+    <script src="../../_shared/poi-ratings.js"></script>
+    <script>
+      function getBackUrl(defaultUrl) {
+        const params = new URLSearchParams(location.search);
+        const from = params.get("from");
+        if (from) return from;
+        if (document.referrer && document.referrer !== location.href) {
+          return document.referrer;
+        }
+        return defaultUrl;
+      }
+
+      // ========== DOM 元素 ==========
+      const backBtn = document.getElementById("backBtn");
+      const moreBtn = document.getElementById("moreBtn");
+      const moreMenu = document.getElementById("moreMenu");
+      const likeBtn = document.getElementById("likeBtn");
+      const favBtn = document.getElementById("favBtn");
+      const likeText = document.getElementById("likeText");
+      const favText = document.getElementById("favText");
+      const navBtn = document.getElementById("navBtn");
+      const linkBtn = document.getElementById("linkBtn");
+      const actionToast = document.getElementById("actionToast");
+      const vrCover = document.getElementById("vrCover");
+      const vrEntryBtn = document.getElementById("vrEntryBtn");
+      const panoramaFullscreen = document.getElementById("panoramaFullscreen");
+      const panoramaClose = document.getElementById("panoramaClose");
+      const panoramaHint = document.getElementById("panoramaHint");
+      const scenicHeroImage = document.getElementById("scenicHeroImage");
+      const scenicName = document.getElementById("scenicName");
+      const scenicType = document.getElementById("scenicType");
+      const scenicSubCat = document.getElementById("scenicSubCat");
+      const metaRatingRow = document.getElementById("metaRatingRow");
+      const distanceText = document.getElementById("distanceText");
+      const addressText = document.getElementById("addressText");
+      const openTimeLabel = document.getElementById("openTimeLabel");
+      const openTimeText = document.getElementById("openTimeText");
+      const ticketText = document.getElementById("ticketText");
+      const phoneLink = document.getElementById("phoneLink");
+      const callBtn = document.getElementById("callBtn");
+      const signatureTitle = document.getElementById("signatureTitle");
+      const signatureList = document.getElementById("signatureList");
+      const panoramaTitle = document.getElementById("panoramaTitle");
+      const starPickerStars = document.getElementById("starPickerStars");
+      const starScoreLabel = document.getElementById("starScoreLabel");
+      const commentCountText = document.getElementById("commentCountText");
+      const commentInput = document.getElementById("commentInput");
+      const commentSendBtn = document.getElementById("commentSendBtn");
+      const commentsList = document.getElementById("commentsList");
+      const replyHint = document.getElementById("replyHint");
+      const replyTargetName = document.getElementById("replyTargetName");
+      const replyCancelBtn = document.getElementById("replyCancelBtn");
+      const moreCommentsBtn = document.getElementById("moreCommentsBtn");
+      const visitorCount = document.getElementById("visitorCount");
+      const visitorTrend = document.getElementById("visitorTrend");
+
+      // ========== 状态管理 ==========
+      const FAVORITES_KEY = "ha_favorites";
+      const HISTORY_KEY = "ha_history";
+      const baseLikeCount = 268;
+      const baseFavCount = 112;
+      let likeCountVal = baseLikeCount;
+      let favCountVal = baseFavCount;
+      let liked = false;
+      let favored = false;
+      let toastTimer = null;
+      let panoramaViewer = null;
+      let isMoreMenuOpen = false;
+      let activeReplyTo = null;
+      let activeReplyName = null;
+      let selectedRating = 5;
+      let currentPoiId = "s1";
+
+      const BASE_POI_MAP = {
+        s1: { name: "里下河稻梦田园", region: "曲塘镇", type: "游玩", subCategory: "农业观光", distance: 2.1, thumb: "https://picsum.photos/id/1040/800/600", address: "曲塘镇江桥村八组", tags: ["亲子游", "稻田观光"], openTime: "08:30-17:30", phone: "0513-88621088", ticket: "免费", signature: ["千亩稻田栈道", "亲子农耕体验", "稻香观景塔"], lng: 120.3641, lat: 32.5742 },
+        s2: { name: "老坝港水乡栈道", region: "李堡镇", type: "游玩", subCategory: "自然景观", distance: 5.4, thumb: "https://picsum.photos/id/1011/800/600", address: "李堡镇老坝港闸口东侧", tags: ["水乡慢行", "日落打卡"], openTime: "全天开放", phone: "0513-88293102", ticket: "免费", signature: ["滨水木栈道", "古闸口观潮", "日落摄影点"], lng: 120.5210, lat: 32.5280 },
+        s3: { name: "古盐运文化遗址园", region: "雅周镇", type: "游玩", subCategory: "文化遗址", distance: 8.7, thumb: "https://picsum.photos/id/1063/800/600", address: "雅周镇盐运河畔", tags: ["历史研学", "盐运遗风"], openTime: "09:00-17:00", phone: "0513-88452219", ticket: "¥20", signature: ["古盐仓遗址", "盐运史料馆", "非遗拓印体验"], lng: 120.4200, lat: 32.5100 },
+        s4: { name: "墩头湿地观鸟带", region: "墩头镇", type: "游玩", subCategory: "自然景观", distance: 6.2, thumb: "https://picsum.photos/id/1025/800/600", address: "墩头镇幸福河沿岸", tags: ["生态观鸟", "湿地摄影"], openTime: "07:30-18:00", phone: "0513-88531166", ticket: "¥30", signature: ["白鹭观鸟台", "芦苇荡科普线", "生态望远镜租借"], lng: 120.4100, lat: 32.5900 },
+        s5: { name: "白甸荷塘慢行线", region: "白甸镇", type: "游玩", subCategory: "自然景观", distance: 4.8, thumb: "https://picsum.photos/id/1039/800/600", address: "白甸镇刘西村荷塘段", tags: ["赏荷骑行", "乡村慢游"], openTime: "全天开放", phone: "0513-88712045", ticket: "免费", signature: ["十里荷塘骑行", "荷花摄影亭", "采莲舟体验"], lng: 120.3500, lat: 32.5800 },
+        s6: { name: "南莫古街记忆馆", region: "南莫镇", type: "游玩", subCategory: "文化遗址", distance: 7.3, thumb: "https://picsum.photos/id/1015/800/600", address: "南莫镇古街中段18号", tags: ["红色旅游", "老街记忆"], openTime: "09:00-16:30", phone: "0513-88581930", ticket: "免费", signature: ["青砖老街漫步", "红色记忆展厅", "老手艺活态展示"], lng: 120.4900, lat: 32.5350 },
+        s7: { name: "海安滨河夜游线", region: "海安街道", type: "游玩", subCategory: "自然景观", distance: 1.9, thumb: "https://picsum.photos/id/1018/800/600", address: "海安街道通榆河风光带", tags: ["夜游灯光", "花鼓演艺"], openTime: "18:30-22:00", phone: "0513-88816520", ticket: "¥38", signature: ["通榆河光影秀", "水岸花鼓快闪", "画舫夜游"], lng: 120.4700, lat: 32.5500 },
+        s8: { name: "曲塘农耕体验园", region: "曲塘镇", type: "游玩", subCategory: "农业观光", distance: 3.6, thumb: "https://picsum.photos/id/1020/800/600", address: "曲塘镇双新村农庄路", tags: ["亲子游", "农事研学"], openTime: "08:30-17:30", phone: "13912286610", ticket: "¥25", signature: ["插秧割稻体验", "传统水车互动", "土灶野炊"], lng: 120.3700, lat: 32.5650 },
+        s9: { name: "老坝港湿地游船", region: "李堡镇", type: "游玩", subCategory: "自然景观", distance: 10.3, thumb: "https://picsum.photos/id/1015/800/600", address: "李堡镇老坝港码头", tags: ["画舫游船", "滩涂风光"], openTime: "09:00-17:00", phone: "0513-88296688", ticket: "¥45", signature: ["湿地生态游船", "滩涂赶海科普", "河鲜观景码头"], lng: 120.5150, lat: 32.5250 },
+        s10: { name: "曲塘农趣采摘园", region: "曲塘镇", type: "游玩", subCategory: "农业观光", distance: 4.6, thumb: "https://picsum.photos/id/1025/800/600", address: "曲塘镇万庄村果园路", tags: ["果蔬采摘", "田园亲子"], openTime: "08:00-18:00", phone: "13815203391", ticket: "¥15", signature: ["四季鲜果采摘", "有机蔬菜大棚", "果园萌宠互动"], lng: 120.3750, lat: 32.5600 },
+        m1: { name: "海安花鼓宴·乡味餐厅", region: "海安街道", type: "美食", distance: 1.4, thumb: "https://picsum.photos/id/1080/800/600", address: "海安街道人民中路52号", tags: ["非遗主题", "地道河鲜"], openTime: "10:30-21:00", phone: "0513-88829901", ticket: "", signature: ["红烧河豚", "花鼓宴双人套餐", "江海米酒炖鸡"], lng: 120.4433, lat: 32.5402 },
+        m2: { name: "曲塘早茶社", region: "曲塘镇", type: "美食", distance: 2.4, thumb: "https://picsum.photos/id/292/800/600", address: "曲塘镇中心街26号", tags: ["百年早茶", "手作点心"], openTime: "06:00-13:30", phone: "0513-88625518", ticket: "", signature: ["蟹黄汤包", "烫干丝", "鱼汤面"], lng: 120.3850, lat: 32.5550 },
+        m3: { name: "海味轻食厨房", region: "海安街道", type: "美食", distance: 1.1, thumb: "https://picsum.photos/id/431/800/600", address: "海安街道青年路33号", tags: ["江海轻食", "精致简餐"], openTime: "10:00-21:30", phone: "13626285512", ticket: "", signature: ["海鲜时蔬沙拉", "文蛤蒸蛋套餐", "低卡紫菜饭团"], lng: 120.4680, lat: 32.5450 },
+        m4: { name: "老坝港河鲜馆", region: "李堡镇", type: "美食", distance: 5.8, thumb: "https://picsum.photos/id/1070/800/600", address: "李堡镇海滨路18号", tags: ["码头直供", "现捞现做"], openTime: "10:30-20:30", phone: "0513-88297712", ticket: "", signature: ["清蒸梅童鱼", "红烧昂刺鱼", "紫菜河虾煲"], lng: 120.5180, lat: 32.5260 },
+        m5: { name: "江海米酒文创铺", region: "曲塘镇", type: "购物", distance: 3.2, thumb: "https://picsum.photos/id/1060/800/600", address: "曲塘镇文化街12号", tags: ["古法酿造", "伴手礼"], openTime: "09:00-19:30", phone: "0513-88623409", ticket: "", signature: ["古法江海米酒", "花鼓文创礼盒", "桂花甜酒酿"], lng: 120.3800, lat: 32.5700 },
+        m6: { name: "里下河稻香铺", region: "白甸镇", type: "购物", distance: 5.1, thumb: "https://picsum.photos/id/312/800/600", address: "白甸镇农贸市场旁", tags: ["地理标志", "新米直供"], openTime: "08:30-18:30", phone: "13962778823", ticket: "", signature: ["海安软米礼袋", "现磨米粉", "生态鸭蛋"], lng: 120.3600, lat: 32.5750 },
+        m7: { name: "海安土特产超市", region: "海安街道", type: "购物", distance: 1.8, thumb: "https://picsum.photos/id/1018/800/600", address: "海安街道中坝南路88号", tags: ["一站购齐", "农旅优选"], openTime: "08:30-21:00", phone: "0513-88851268", ticket: "", signature: ["海安桑果糕", "海安大米", "麻虾酱"], lng: 120.4610, lat: 32.5410 },
+        m8: { name: "雅周农家工坊", region: "雅周镇", type: "购物", distance: 7.2, thumb: "https://picsum.photos/id/1065/800/600", address: "雅周镇农创路6号", tags: ["手工手作", "乡村好物"], openTime: "09:00-17:30", phone: "13584621190", ticket: "", signature: ["手工挂面", "土榨菜籽油", "腌渍萝卜干"], lng: 120.4230, lat: 32.5120 },
+        m9: { name: "水岸民宿·泊心里", region: "角斜镇", type: "住宿", distance: 9.5, thumb: "https://picsum.photos/id/1031/800/600", address: "角斜镇滨湖路8号", tags: ["临湖观景", "静谧禅意"], openTime: "24小时营业", phone: "0513-88246690", ticket: "", signature: ["乡村温泉", "临湖露台下午茶", "农家早餐定制"], lng: 120.5100, lat: 32.5200 },
+        m10: { name: "花鼓水巷客栈", region: "雅周镇", type: "住宿", distance: 6.8, thumb: "https://picsum.photos/id/1043/800/600", address: "雅周镇水巷路15号", tags: ["水乡院落", "非遗文化"], openTime: "24小时营业", phone: "0513-88458821", ticket: "", signature: ["花鼓文化主题房", "庭院围炉煮茶", "水乡汉服体验"], lng: 120.4250, lat: 32.5150 },
+        m11: { name: "南莫里巷民宿", region: "南莫镇", type: "住宿", distance: 8.2, thumb: "https://picsum.photos/id/1016/800/600", address: "南莫镇里巷7号", tags: ["古巷静居", "高性价比"], openTime: "24小时营业", phone: "13773784402", ticket: "", signature: ["古街早茶代购", "私享天井茶室", "亲子绘本角"], lng: 120.4850, lat: 32.5300 },
+        m12: { name: "墩头湖畔客栈", region: "墩头镇", type: "住宿", distance: 6.5, thumb: "https://picsum.photos/id/1032/800/600", address: "墩头镇湖景路22号", tags: ["湿地湖景", "垂钓休闲"], openTime: "24小时营业", phone: "0513-88536618", ticket: "", signature: ["湖畔垂钓平台", "湿地观鸟向导", "现炖湖鱼晚餐"], lng: 120.4120, lat: 32.5880 }
+      };
+
+      function syncStarPickerUI() {
+        if (!starPickerStars) return;
+        starPickerStars.querySelectorAll(".star-btn").forEach((btn) => {
+          const val = Number(btn.dataset.star || 0);
+          btn.classList.toggle("active", val <= selectedRating);
+        });
+        if (starScoreLabel) starScoreLabel.textContent = `${(typeof RATING_WORDS !== "undefined" ? RATING_WORDS[selectedRating] : "")} · ${selectedRating}星`;
+      }
+
+      function renderStarsText(score) {
+        const s = Math.max(1, Math.min(5, Math.round(Number(score) || 5)));
+        return `${"★".repeat(s)}${"☆".repeat(5 - s)}<span class="star-num">${s.toFixed(1)}分</span>`;
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement("div");
+        div.textContent = String(str || "");
+        return div.innerHTML;
+      }
+
+      // ========== 景点信息 ==========
+      const scenicMeta = {
+        id: "scenic_lxh",
+        type: "scenic",
+        name: "里下河稻梦田园",
+        address: "海安市曲塘镇稻梦路18号",
+        region: "曲塘镇",
+        link: "https://example.com/scenic/lxh"
+      };
+
+      const scenicLocation = {
+        name: "里下河稻梦田园",
+        address: "海安市曲塘镇稻梦路18号",
+        lat: 32.5742,
+        lng: 120.3641
+      };
+
+      // ========== 工具函数 ==========
+      function showToast(message) {
+        actionToast.textContent = message;
+        actionToast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => actionToast.classList.remove("show"), 900);
+      }
+
+      function emitCountFloat(btn, delta) {
+        return;
+      }
+
+      function syncActionUI() {
+        if (likeText) likeText.textContent = liked ? "已点赞" : "点赞";
+        if (favText) favText.textContent = favored ? "已收藏" : "收藏";
+        likeBtn.classList.toggle("active", liked);
+        likeBtn.setAttribute("aria-pressed", String(liked));
+        const likeIcon = likeBtn.querySelector("i");
+        if (likeIcon) likeIcon.className = liked ? "ri-heart-fill" : "ri-heart-line";
+
+        favBtn.classList.toggle("active", favored);
+        favBtn.setAttribute("aria-pressed", String(favored));
+        const favIcon = favBtn.querySelector("i");
+        if (favIcon) favIcon.className = favored ? "ri-bookmark-fill" : "ri-bookmark-line";
+      }
+
+      function loadList(key) {
+        try {
+          const value = JSON.parse(localStorage.getItem(key) || "[]");
+          return Array.isArray(value) ? value : [];
+        } catch (error) {
+          return [];
+        }
+      }
+
+      function saveList(key, list) {
+        localStorage.setItem(key, JSON.stringify(list));
+      }
+
+      function syncFavoriteStateFromStore() {
+        const favorites = loadList(FAVORITES_KEY);
+        favored = favorites.some((item) => item.id === scenicMeta.id && item.type === scenicMeta.type);
+        favCountVal = baseFavCount + (favored ? 1 : 0);
+      }
+
+      function updateFavoriteStore(nextActive) {
+        const favorites = loadList(FAVORITES_KEY);
+        const filtered = favorites.filter((item) => !(item.id === scenicMeta.id && item.type === scenicMeta.type));
+        if (nextActive) {
+          filtered.unshift({
+            id: scenicMeta.id,
+            type: scenicMeta.type,
+            name: scenicMeta.name,
+            meta: `景点 · ${scenicMeta.region}`,
+            tags: ["景点", "农业观光", scenicMeta.region],
+            thumb: scenicHeroImage.src,
+            link: location.href,
+            savedAt: Date.now()
+          });
+        }
+        saveList(FAVORITES_KEY, filtered.slice(0, 50));
+      }
+
+      function upsertHistory() {
+        const history = loadList(HISTORY_KEY).filter(
+          (item) => !(item.id === scenicMeta.id && item.type === scenicMeta.type)
+        );
+        history.unshift({
+          id: scenicMeta.id,
+          type: scenicMeta.type,
+          name: scenicMeta.name,
+          meta: "景点详情",
+          tags: ["景点", "农业观光"],
+          thumb: scenicHeroImage.src,
+          link: location.href,
+          viewedAt: Date.now()
+        });
+        saveList(HISTORY_KEY, history.slice(0, 60));
+      }
+
+      function toggleAction(type, triggerBtn) {
+        const isLike = type === "like";
+        const active = isLike ? liked : favored;
+        const nextActive = !active;
+        const delta = nextActive ? 1 : -1;
+
+        if (isLike) {
+          liked = nextActive;
+          likeCountVal += delta;
+        } else {
+          favored = nextActive;
+          favCountVal += delta;
+          updateFavoriteStore(nextActive);
+        }
+
+        syncActionUI();
+        const btn = triggerBtn || (isLike ? likeBtn : favBtn);
+        btn.classList.remove("bump");
+        void btn.offsetWidth;
+        btn.classList.add("bump");
+        emitCountFloat(btn, delta);
+        showToast(nextActive ? `已${isLike ? "点赞" : "收藏"}` : `已取消${isLike ? "点赞" : "收藏"}`);
+      }
+
+      function toggleMoreMenu() {
+        isMoreMenuOpen = !isMoreMenuOpen;
+        moreMenu.classList.toggle("open", isMoreMenuOpen);
+      }
+
+      function closeMoreMenu() {
+        isMoreMenuOpen = false;
+        moreMenu.classList.remove("open");
+      }
+
+      // ========== 导航功能 ==========
+      function openNavigation() {
+        const name = encodeURIComponent(scenicLocation.name);
+        // 优先唤起高德地图
+        const gaodeUrl = `iosamap://navi?sourceApplication=海安农业局&poiname=${name}&lat=${scenicLocation.lat}&lon=${scenicLocation.lng}&dev=0`;
+        // Web 备用
+        const webUrl = `https://uri.amap.com/navigation?to=${scenicLocation.lng},${scenicLocation.lat},${name}&mode=car&policy=1&coordinate=gcj02&callnative=1`;
+
+        // 尝试唤起原生地图
+        const link = document.createElement("a");
+        link.href = gaodeUrl;
+        link.click();
+
+        setTimeout(() => {
+          const link2 = document.createElement("a");
+          link2.href = webUrl;
+          link2.target = "_blank";
+          link2.click();
+        }, 500);
+
+        showToast("正在唤起地图导航");
+      }
+
+      function clearReplyState() {
+        activeReplyTo = null;
+        activeReplyName = null;
+      }
+
+
+      // ========== 写评论弹框 ==========
+      const commentSheetOverlay = document.getElementById("commentSheetOverlay");
+      const commentSheetTitle = document.getElementById("commentSheetTitle");
+      const commentRatingRow = document.getElementById("commentRatingRow");
+      const commentCounter = document.getElementById("commentCounter");
+      const RATING_WORDS = { 1: "极差", 2: "较差", 3: "一般", 4: "不错", 5: "极佳" };
+
+      function syncPublishState() {
+        const hasText = !!(commentInput && commentInput.value.trim());
+        if (commentSendBtn) commentSendBtn.disabled = !hasText;
+        if (commentCounter && commentInput) commentCounter.textContent = commentInput.value.length + "/200";
+      }
+
+      function openCommentSheet() {
+        if (!commentSheetOverlay) return;
+        const isReply = !!activeReplyTo;
+        if (commentSheetTitle) commentSheetTitle.textContent = isReply ? `回复 @${activeReplyName}` : "写评论";
+        if (commentRatingRow) commentRatingRow.style.display = isReply ? "none" : "flex";
+        if (commentInput) commentInput.placeholder = isReply ? `回复 ${activeReplyName}…` : "分享你的真实体验，帮助其他游客…";
+        syncStarPickerUI();
+        syncPublishState();
+        commentSheetOverlay.classList.add("open");
+        setTimeout(() => { if (commentInput) commentInput.focus(); }, 300);
+      }
+
+      function closeCommentSheet() {
+        if (commentSheetOverlay) commentSheetOverlay.classList.remove("open");
+      }
+
+      if (commentInput) commentInput.addEventListener("input", syncPublishState);
+
+      function renderRating({ rating, count } = PoiRatings.get(currentPoiId)) {
+        const pill = metaRatingRow.querySelector(".rating-pill");
+        pill.innerHTML = rating == null
+          ? '<span id="ratingText">暂无评分</span>'
+          : `<i class="ri-star-fill"></i><span id="ratingText">${rating.toFixed(1)}</span>分`;
+        commentCountText.textContent = String(count);
+      }
+
+      function publishComment() {
+        const text = (commentInput.value || "").trim();
+        if (!text) {
+          showToast("请输入评论内容");
+          return;
+        }
+
+        if (activeReplyTo) {
+          const wrap = document.getElementById(`comment-replies-${activeReplyTo}`);
+          if (wrap) {
+            wrap.style.display = "block";
+            const line = document.createElement("div");
+            line.textContent = `我 回复 ${activeReplyName}：${text}`;
+            wrap.appendChild(line);
+          }
+          showToast("回复成功");
+          clearReplyState();
+        } else {
+          const article = document.createElement("article");
+          article.className = "comment-item";
+          const id = Date.now();
+          article.setAttribute("data-comment-id", String(id));
+          article.innerHTML =
+            `<div class="comment-head"><div class="comment-user">我</div><div class="comment-time">刚刚</div></div>` +
+            `<div class="comment-stars">${renderStarsText(selectedRating)}</div>` +
+            `<div class="comment-text">${escapeHtml(text)}</div>` +
+            `<button class="comment-reply-btn" data-reply-to="${id}" data-reply-name="我" type="button">回复</button>` +
+            `<div class="official-reply" id="comment-replies-${id}" style="display:none"></div>`;
+          let summary;
+          try {
+            summary = PoiRatings.add(currentPoiId, selectedRating);
+          } catch {
+            showToast("评分保存失败，请重试");
+            return;
+          }
+          commentsList.prepend(article);
+          renderRating(summary);
+          selectedRating = 5;
+          syncStarPickerUI();
+          showToast("评论已发布");
+        }
+
+        commentInput.value = "";
+        syncPublishState();
+        closeCommentSheet();
+      }
+
+      // ========== VR 全景功能 ==========
+      function getEffectiveVrPanoramaUrl(ov = loadPoiOverrides()[currentPoiId] || {}) {
+        if (ov.vrUrl !== undefined) return String(ov.vrUrl || "").trim();
+        // 仅保留后台已有 VR 的种子点位的演示全景。新点位须等 VR 单通过。
+        return ["s1", "s2", "s7"].includes(currentPoiId) ? "https://pannellum.org/images/alma.jpg" : "";
+      }
+
+      function openPanorama() {
+        const panoSource = getEffectiveVrPanoramaUrl();
+        if (!panoSource) return;
+        panoramaFullscreen.classList.add("open");
+        if (panoramaViewer) {
+          panoramaViewer.destroy();
+          panoramaViewer = null;
+        }
+        setTimeout(() => {
+          panoramaViewer = pannellum.viewer("panoramaViewer", {
+            type: "equirectangular",
+            panorama: panoSource,
+            autoLoad: true,
+            autoRotate: -2,
+            compass: false,
+            showZoomCtrl: false,
+            showFullscreenCtrl: false,
+            mouseZoom: true,
+            hfov: 100,
+            minHfov: 50,
+            maxHfov: 120,
+            pitch: 5,
+            yaw: 0
+          });
+        }, 100);
+        setTimeout(() => {
+          if (panoramaHint) panoramaHint.style.opacity = "0";
+        }, 3000);
+      }
+
+      function closePanorama() {
+        panoramaFullscreen.classList.remove("open");
+        if (panoramaViewer) {
+          panoramaViewer.destroy();
+          panoramaViewer = null;
+        }
+      }
+
+      // ========== 客流量数据获取（模拟） ==========
+      async function fetchVisitorCount() {
+        // 模拟 API 请求
+        return new Promise((resolve) => {
+          setTimeout(() => {
+            const baseCount = 11000;
+            const variance = Math.floor(Math.random() * 2000);
+            const count = baseCount + variance;
+            resolve({
+              count: count,
+              trend: Math.random() > 0.4 ? 12 : -5
+            });
+          }, 300);
+        });
+      }
+
+      function formatVisitorCount(count) {
+        if (count >= 1000) {
+          return (count / 1000).toFixed(1) + "k";
+        }
+        return String(count);
+      }
+
+      async function updateVisitorData() {
+        try {
+          const data = await fetchVisitorCount();
+          visitorCount.textContent = formatVisitorCount(data.count);
+          visitorTrend.className = `visitor-trend ${data.trend >= 0 ? "trend-up" : "trend-down"}`;
+          visitorTrend.innerHTML = `
+            <i class="ri-${data.trend >= 0 ? "arrow-up" : "arrow-down"}-line"></i>
+            <span>${Math.abs(data.trend)}%</span>
+          `;
+        } catch (error) {
+          console.error("获取客流量数据失败:", error);
+        }
+      }
+
+      // ========== URL 参数与后台覆盖数据 ==========
+      function loadPoiOverrides() {
+        try {
+          const raw = localStorage.getItem("ha_poi_overrides");
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function splitListParam(val) {
+        if (Array.isArray(val)) return val.map((s) => String(s).trim()).filter(Boolean);
+        if (typeof val === "string" && val.trim()) {
+          return val.split(/[|,，、]/).map((s) => s.trim()).filter(Boolean);
+        }
+        return [];
+      }
+
+      function signatureSectionTitle(bizType) {
+        if (bizType === "美食") return "招牌菜品";
+        if (bizType === "住宿") return "特色服务";
+        if (bizType === "购物") return "特色商品";
+        return "推荐体验";
+      }
+
+      function timeFieldLabel(bizType) {
+        return bizType === "游玩" ? "开放时间" : "营业时间";
+      }
+
+      function getQueryPayload() {
+        const params = new URLSearchParams(location.search);
+        const itemType = params.get("type");
+        if (itemType && itemType !== "scenic") return null;
+        return {
+          id: params.get("id") || "",
+          name: params.get("name") || "",
+          region: params.get("region") || "",
+          distance: params.get("distance") || "",
+          thumb: params.get("thumb") || "",
+          address: params.get("address") || "",
+          bizType: params.get("bizType") || "",
+          subCategory: params.get("subCategory") || "",
+          tags: params.get("tags") || "",
+          openTime: params.get("openTime") || "",
+          phone: params.get("phone") || "",
+          ticket: params.get("ticket") || params.get("ticketPrice") || "",
+          signature: params.get("signature") || ""
+        };
+      }
+
+      function resolveOverrideTicket(ov) {
+        if (!ov || typeof ov !== "object") return "";
+        const amount = PoiFields.priceOf(ov);
+        if (amount != null) return PoiFields.priceText(amount);
+        return "";
+      }
+
+      function normalizePriceText(raw) {
+        const amount = PoiFields.priceOf({ ticket: raw });
+        if (amount != null) return PoiFields.priceText(amount);
+        return String(raw || "").trim();
+      }
+
+      function applyPayloadToView() {
+        const payload = getQueryPayload() || {};
+        const hasId = Boolean(payload.id);
+        const poiId = payload.id || "s1";
+        currentPoiId = poiId;
+        if (payload.id) {
+          scenicMeta.id = payload.id;
+        }
+        const basePoi = hasId ? (BASE_POI_MAP[poiId] || null) : BASE_POI_MAP.s1;
+        const overrides = loadPoiOverrides();
+        const ov = overrides[poiId] || overrides[scenicMeta.id] || {};
+
+        const vrDisplay = getEffectiveVrPanoramaUrl(ov) ? "" : "none";
+        vrEntryBtn.style.display = vrDisplay;
+        vrCover.closest(".vr-card").style.display = vrDisplay;
+
+        const finalName = ov.name || payload.name || (basePoi && basePoi.name) || scenicMeta.name;
+        const finalRegion = ov.region || payload.region || (basePoi && basePoi.region) || scenicMeta.region;
+        const finalBizType = ov.type || payload.bizType || (basePoi && basePoi.type) || "游玩";
+        const finalSubCat = ov.subCategory || payload.subCategory || (basePoi && basePoi.subCategory) || (finalBizType === "游玩" ? "特色景点" : "");
+        const finalDistance = (ov.distance !== undefined && ov.distance !== null && ov.distance !== "" && !Number.isNaN(Number(ov.distance)))
+          ? Number(ov.distance).toFixed(1)
+          : (payload.distance && !Number.isNaN(Number(payload.distance))
+            ? Number(payload.distance).toFixed(1)
+            : (basePoi && basePoi.distance != null ? Number(basePoi.distance).toFixed(1) : "3.5"));
+        const finalAddress = ov.address || payload.address || (basePoi && basePoi.address) || scenicMeta.address;
+        const finalOpenTime = ov.openTime || payload.openTime || (basePoi && basePoi.openTime) || "08:30-17:30";
+        const ovTicket = resolveOverrideTicket(ov);
+        const finalTicket = ovTicket || normalizePriceText(payload.ticket) || normalizePriceText(basePoi && basePoi.ticket) || "免费";
+        const finalPhone = ov.phone || payload.phone || (basePoi && basePoi.phone) || "";
+        const finalTags = Array.isArray(ov.tags)
+          ? PoiFields.tags(ov.tags)
+          : (splitListParam(ov.tags).length
+            ? PoiFields.tags(ov.tags)
+            : (splitListParam(payload.tags).length
+              ? PoiFields.tags(payload.tags)
+              : (basePoi && Array.isArray(basePoi.tags) && basePoi.tags.length ? basePoi.tags : [finalBizType, finalRegion])));
+        const finalSignature = Array.isArray(ov.signature)
+          ? PoiFields.names(ov.signature)
+          : (splitListParam(ov.signature).length
+            ? PoiFields.names(ov.signature)
+            : (splitListParam(payload.signature).length
+              ? PoiFields.names(payload.signature)
+              : (basePoi && Array.isArray(basePoi.signature) && basePoi.signature.length ? basePoi.signature : [])));
+
+        if (ov.lng !== undefined && ov.lng !== null && ov.lng !== "" && !Number.isNaN(Number(ov.lng))) {
+          scenicLocation.lng = Number(ov.lng);
+        } else if (basePoi && basePoi.lng != null) {
+          scenicLocation.lng = Number(basePoi.lng);
+        }
+        if (ov.lat !== undefined && ov.lat !== null && ov.lat !== "" && !Number.isNaN(Number(ov.lat))) {
+          scenicLocation.lat = Number(ov.lat);
+        } else if (basePoi && basePoi.lat != null) {
+          scenicLocation.lat = Number(basePoi.lat);
+        }
+
+        scenicMeta.name = finalName;
+        scenicLocation.name = finalName;
+        scenicName.textContent = finalName;
+        if (panoramaTitle) panoramaTitle.textContent = `VR 全景导览 · ${finalName}`;
+
+        scenicMeta.region = finalRegion;
+        if (scenicType) scenicType.textContent = finalBizType;
+        if (scenicSubCat) {
+          scenicSubCat.textContent = finalSubCat;
+          scenicSubCat.style.display = finalSubCat ? "inline-block" : "none";
+        }
+        distanceText.textContent = `${finalRegion} ${finalDistance}km`;
+
+        scenicMeta.address = finalAddress;
+        scenicLocation.address = finalAddress;
+        addressText.textContent = finalAddress;
+
+        if (openTimeLabel) openTimeLabel.textContent = timeFieldLabel(finalBizType);
+        if (openTimeText) openTimeText.textContent = finalOpenTime;
+        if (ticketText) ticketText.textContent = finalTicket;
+        if (phoneLink) {
+          phoneLink.textContent = finalPhone || "暂无电话";
+          if (finalPhone) {
+            phoneLink.href = `tel:${finalPhone}`;
+          } else {
+            phoneLink.removeAttribute("href");
+          }
+        }
+        if (callBtn) {
+          if (finalPhone) {
+            callBtn.href = `tel:${finalPhone}`;
+          } else {
+            callBtn.removeAttribute("href");
+          }
+        }
+
+        if (metaRatingRow) {
+          const tagsHtml = finalTags.slice(0, 5).map((t) => `<span class="feature-tag">${escapeHtml(t)}</span>`).join("");
+          metaRatingRow.innerHTML = `<span class="rating-pill"></span>${tagsHtml}`;
+        }
+
+        if (signatureTitle) signatureTitle.textContent = PoiFields.labels[finalBizType] || signatureSectionTitle(finalBizType);
+        const signatureCard = document.getElementById("signatureCard");
+        if (signatureCard) signatureCard.style.display = finalSignature.length ? "" : "none";
+        if (signatureList) {
+          signatureList.innerHTML = finalSignature.map((item) =>
+            `<div class="signature-item"><i class="ri-checkbox-circle-fill"></i><span>${escapeHtml(item)}</span></div>`
+          ).join("");
+        }
+
+        const finalThumb = ov.thumb || payload.thumb || (basePoi && basePoi.thumb) || "";
+        if (finalThumb) {
+          scenicHeroImage.src = finalThumb;
+        }
+        if (!basePoi) commentsList.replaceChildren();
+        renderRating();
+      }
+
+      // ========== 返回功能 ==========
+      function handleBack() {
+        if (history.length > 1) {
+          history.back();
+          return;
+        }
+        location.href = getBackUrl("../home-list-mode-390x844/index.html");
+      }
+
+      // ========== 事件监听 ==========
+      document.addEventListener("click", (event) => {
+        // 更多按钮
+        if (event.target === moreBtn || event.target.closest("#moreBtn")) {
+          event.stopPropagation();
+          toggleMoreMenu();
+          return;
+        }
+
+        // 更多菜单项
+        const moreItem = event.target.closest(".more-item");
+        if (moreItem) {
+          const action = moreItem.dataset.action;
+          closeMoreMenu();
+          if (action === "share") {
+            showToast("已触发分享（Demo）");
+          } else if (action === "feedback") {
+            showToast("已打开反馈页面（Demo）");
+          } else if (action === "close") {
+            if (window.WeixinJSBridge) {
+              WeixinJSBridge.call("closeWindow");
+            } else {
+              showToast("请在小程序中使用关闭功能");
+            }
+          }
+          return;
+        }
+
+        // 关闭更多菜单（点击外部）
+        if (isMoreMenuOpen && !event.target.closest("#moreMenu") && !event.target.closest("#moreBtn")) {
+          closeMoreMenu();
+        }
+
+        // 返回按钮
+        if (event.target === backBtn || event.target.closest("#backBtn")) {
+          handleBack();
+          return;
+        }
+
+        // 点赞按钮
+        const likeTrigger = event.target.closest("#likeBtn");
+        if (likeTrigger) {
+          toggleAction("like", likeTrigger);
+          return;
+        }
+
+        // 收藏按钮
+        const favTrigger = event.target.closest("#favBtn");
+        if (favTrigger) {
+          toggleAction("fav", favTrigger);
+          return;
+        }
+
+        // 导航按钮
+        if (event.target === navBtn || event.target.closest("#navBtn")) {
+          openNavigation();
+          return;
+        }
+
+        if (event.target.closest("#commentEntry") || event.target.closest("#writeCommentBtn")) {
+          clearReplyState();
+          openCommentSheet();
+          return;
+        }
+
+        if (event.target.closest("#commentSheetCancel")) {
+          closeCommentSheet();
+          clearReplyState();
+          return;
+        }
+
+        if (event.target.id === "commentSheetOverlay") {
+          closeCommentSheet();
+          clearReplyState();
+          return;
+        }
+
+        const quickTag = event.target.closest(".comment-quick-tag");
+        if (quickTag && commentInput) {
+          const tagText = quickTag.textContent.trim();
+          if (!commentInput.value.includes(tagText)) {
+            commentInput.value = (commentInput.value.trim() ? commentInput.value.trim() + "，" : "") + tagText;
+          }
+          syncPublishState();
+          commentInput.focus();
+          return;
+        }
+
+        const starBtn = event.target.closest(".star-btn");
+        if (starBtn) {
+          selectedRating = Number(starBtn.dataset.star || 5);
+          syncStarPickerUI();
+          return;
+        }
+
+        if (event.target === commentSendBtn || event.target.closest("#commentSendBtn")) {
+          publishComment();
+          return;
+        }
+
+        if (event.target === replyCancelBtn) {
+          clearReplyState();
+          return;
+        }
+
+        const replyBtn = event.target.closest("[data-reply-to]");
+        if (replyBtn) {
+          activeReplyTo = replyBtn.dataset.replyTo;
+          activeReplyName = replyBtn.dataset.replyName || "";
+          openCommentSheet();
+          return;
+        }
+
+        if (event.target === moreCommentsBtn || event.target.closest("#moreCommentsBtn")) {
+          showToast("已展示最新评论（Demo）");
+          return;
+        }
+
+        // 链接直达按钮
+        if (event.target === linkBtn || event.target.closest("#linkBtn")) {
+          window.open(scenicMeta.link, "_blank");
+          showToast("正在跳转到官方页面");
+          return;
+        }
+
+        // VR 全景
+        if (event.target === vrCover || event.target.closest("#vrCover")) {
+          openPanorama();
+          return;
+        }
+
+        if (event.target === vrEntryBtn || event.target.closest("#vrEntryBtn")) {
+          openPanorama();
+          return;
+        }
+
+        // 关闭 VR
+        if (event.target === panoramaClose || event.target.closest("#panoramaClose")) {
+          closePanorama();
+          return;
+        }
+      });
+
+      // ========== 初始化 ==========
+      function init() {
+        applyPayloadToView();
+        upsertHistory();
+        syncFavoriteStateFromStore();
+        syncActionUI();
+        updateVisitorData();
+
+        // 每30秒更新一次客流量数据
+        setInterval(updateVisitorData, 30000);
+      }
+
+      init();
+      PoiRatings.onChange(renderRating);
+    </script>
+  </body>
+</html>
