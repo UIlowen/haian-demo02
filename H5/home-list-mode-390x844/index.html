@@ -650,10 +650,44 @@
       .nav-item .ico i { font-size: 16px; display: block; }
       .nav-item.active { color: #1f8b59; font-weight: 700; }
       .nav-item.active .ico { color: #1f8b59; }
+
+      /* ---------- subtle back-to-entry link ---------- */
+      .entry-back-link {
+        position: absolute;
+        top: 12px;
+        left: 18px;
+        z-index: 25;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.72);
+        color: #4a6357;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 16px;
+        text-decoration: none;
+        backdrop-filter: blur(4px);
+        opacity: 0.82;
+        transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .entry-back-link:hover {
+        opacity: 1;
+        color: #163226;
+        background: rgba(255, 255, 255, 0.92);
+      }
+
+      .entry-back-link i {
+        font-size: 12px;
+        line-height: 1;
+      }
     </style>
   </head>
   <body>
     <div class="phone">
+      <a class="entry-back-link" href="../../index.html" title="返回原型演示入口"><i class="ri-arrow-left-s-line" aria-hidden="true"></i>返回入口</a>
       <div class="app" id="app"></div>
       <div class="bottom-nav">
         <div class="nav-item active" data-link="../home-map-mode-390x844/index.html">

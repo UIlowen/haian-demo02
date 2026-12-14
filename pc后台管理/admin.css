@@ -1168,6 +1168,25 @@ button:disabled {
   white-space: nowrap;
 }
 
+.topbar-entry-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.topbar-entry-link:hover {
+  color: var(--brand);
+  background: #edf4ff;
+}
+
 .role-switcher {
   display: inline-flex;
   align-items: center;
