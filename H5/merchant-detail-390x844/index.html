@@ -989,7 +989,7 @@
                   <span class="bi-val" id="openTimeText">10:30-21:00</span>
                 </div>
                 <div class="basic-info-row" id="priceRow" style="display:none">
-                  <span class="bi-label"><i class="ri-price-tag-3-line"></i><span id="priceLabel">参考价格</span></span>
+                  <span class="bi-label"><i class="ri-ticket-2-line"></i><span id="priceLabel">门票价格</span></span>
                   <span class="bi-val ticket-val" id="ticketText"></span>
                 </div>
                 <div class="basic-info-row">
@@ -1557,7 +1557,9 @@
         const finalAddress = ov.address || payload.address || (basePoi && basePoi.address) || merchantMeta.address;
         const finalOpenTime = ov.openTime || payload.openTime || (basePoi && basePoi.openTime) || "09:00-21:00";
         const ovTicket = resolveOverrideTicket(ov);
-        const finalTicket = ovTicket || normalizePriceText(payload.ticket) || normalizePriceText(basePoi && basePoi.ticket) || "";
+        const finalTicket = hasScenic
+          ? (ovTicket || normalizePriceText(payload.ticket) || normalizePriceText(basePoi && basePoi.ticket) || "")
+          : "";
         const finalPhone = ov.phone || payload.phone || (basePoi && basePoi.phone) || "";
         const finalTags = Array.isArray(ov.tags)
           ? PoiFields.tags(ov.tags)
@@ -1601,9 +1603,9 @@
         const priceRow = document.getElementById("priceRow");
         const priceLabel = document.getElementById("priceLabel");
         const ticketText = document.getElementById("ticketText");
-        if (priceLabel) priceLabel.textContent = hasScenic ? "门票价格" : "参考价格";
+        if (priceLabel) priceLabel.textContent = "门票价格";
         if (ticketText) ticketText.textContent = finalTicket;
-        if (priceRow) priceRow.style.display = finalTicket ? "" : "none";
+        if (priceRow) priceRow.style.display = hasScenic && finalTicket ? "" : "none";
         if (phoneLink) {
           phoneLink.textContent = finalPhone || "暂无电话";
           if (finalPhone) {

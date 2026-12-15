@@ -1218,7 +1218,7 @@
                   <span class="bi-label"><i class="ri-time-line"></i><span id="openTimeLabel">营业时间</span></span>
                   <span class="bi-val" id="openTimeText">08:30-17:30</span>
                 </div>
-                <div class="basic-info-row">
+                <div class="basic-info-row" id="priceRow">
                   <span class="bi-label"><i class="ri-ticket-2-line"></i>门票价格</span>
                   <span class="bi-val ticket-val" id="ticketText">免费</span>
                 </div>
@@ -1934,7 +1934,9 @@
         const finalAddress = ov.address || payload.address || (basePoi && basePoi.address) || scenicMeta.address;
         const finalOpenTime = ov.openTime || payload.openTime || (basePoi && basePoi.openTime) || "08:30-17:30";
         const ovTicket = resolveOverrideTicket(ov);
-        const finalTicket = ovTicket || normalizePriceText(payload.ticket) || normalizePriceText(basePoi && basePoi.ticket) || "免费";
+        const finalTicket = hasScenic
+          ? (ovTicket || normalizePriceText(payload.ticket) || normalizePriceText(basePoi && basePoi.ticket) || "免费")
+          : "";
         const finalPhone = ov.phone || payload.phone || (basePoi && basePoi.phone) || "";
         const finalTags = Array.isArray(ov.tags)
           ? PoiFields.tags(ov.tags)
@@ -1980,7 +1982,9 @@
 
         if (openTimeLabel) openTimeLabel.textContent = timeFieldLabel(finalBizTypes[0]);
         if (openTimeText) openTimeText.textContent = finalOpenTime;
+        const priceRow = document.getElementById("priceRow");
         if (ticketText) ticketText.textContent = finalTicket;
+        if (priceRow) priceRow.style.display = hasScenic && finalTicket ? "" : "none";
         if (phoneLink) {
           phoneLink.textContent = finalPhone || "暂无电话";
           if (finalPhone) {

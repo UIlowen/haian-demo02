@@ -415,7 +415,7 @@
                     </div>
                     <div class="poi-error" id="poiTimeError" role="alert"></div>
                   </div>
-                  <div class="form-item">
+                  <div class="form-item" id="poiPriceItem">
                     <div class="poi-field-heading">
                       <label for="poiTicketPrice" id="poiPriceLabel">门票价格</label>
                       <label><input id="poiFree" type="checkbox" />免费</label>
@@ -1746,7 +1746,6 @@
         const existingOverrides = readPoiOverrides();
         const prevOverride = existingOverrides[poiId] || {};
         const existingBase = getPoiById(poiId) || {};
-        const amount = "ticketPrice" in data ? PoiFields.priceOf(data) : PoiFields.priceOf(existingBase);
         const resolvedEnabled =
           data.enabled !== undefined
             ? data.enabled !== false
@@ -1756,6 +1755,10 @@
 
         const resolvedTypes = normalizePoiTypes(data.type ?? prevOverride.type ?? existingBase.type);
         const finalTypes = resolvedTypes.length ? resolvedTypes : ["游玩"];
+        const scenic = isScenicType(finalTypes);
+        const amount = scenic
+          ? ("ticketPrice" in data ? PoiFields.priceOf(data) : PoiFields.priceOf(existingBase))
+          : null;
         const resolvedSignature = PoiFields.signaturesForTypes(data.signature ?? existingBase.signature, finalTypes);
 
         const overridePayload = {
@@ -1767,8 +1770,6 @@
           phone: data.phone != null ? data.phone : (prevOverride.phone || existingBase.phone || ""),
           signature: resolvedSignature,
           tags: PoiFields.tags(data.tags ?? existingBase.tags),
-          ticket: PoiFields.priceText(amount),
-          ticketPrice: amount,
           type: finalTypes,
           region: data.region || prevOverride.region || existingBase.region || "曲塘镇",
           address: data.address != null ? data.address : (prevOverride.address || existingBase.address || ""),
@@ -1779,7 +1780,9 @@
           updatedAt: formatNow()
         };
 
-        if (isScenicType(overridePayload.type)) {
+        if (scenic) {
+          overridePayload.ticket = PoiFields.priceText(amount);
+          overridePayload.ticketPrice = amount;
           overridePayload.subCategory = "subCategory" in data
             ? (SCENIC_SUB_CATEGORIES.includes(data.subCategory) ? data.subCategory : "")
             : resolveScenicSubCategory(existingBase);
@@ -1810,19 +1813,25 @@
         const nextAdminData = { ...data };
         delete nextAdminData.rating;
         delete nextAdminData.commentCount;
+        if (!scenic) {
+          delete nextAdminData.ticket;
+          delete nextAdminData.ticketPrice;
+        }
         adminPois[poiId] = {
           ...prevAdminPoi,
           ...nextAdminData,
           id: poiId,
           type: overridePayload.type,
-          ticket: overridePayload.ticket,
-          ticketPrice: amount,
           signature: overridePayload.signature,
           openTime: overridePayload.openTime,
           enabled: resolvedEnabled,
           tags: overridePayload.tags,
           updatedAt: overridePayload.updatedAt
         };
+        if (scenic) {
+          adminPois[poiId].ticket = overridePayload.ticket;
+          adminPois[poiId].ticketPrice = amount;
+        }
         if (overridePayload.subCategory) {
           adminPois[poiId].subCategory = overridePayload.subCategory;
         } else {
@@ -2043,7 +2052,13 @@
         const types = normalizePoiTypes(selectedTypes);
         const scenic = isScenicType(types);
         document.getElementById("poiTimeLabel").textContent = "营业时间";
-        document.getElementById("poiPriceLabel").textContent = scenic ? "门票价格" : "参考价格";
+        const priceItem = document.getElementById("poiPriceItem");
+        if (priceItem) priceItem.hidden = !scenic;
+        if (!scenic) {
+          document.getElementById("poiPriceError").textContent = "";
+          priceInput.removeAttribute("aria-invalid");
+        }
+        syncBusinessInputs();
         signatureGroupMap.forEach((entry, cat) => {
           const active = types.includes(cat);
           entry.group.hidden = !active;
@@ -2067,8 +2082,10 @@
 
       function syncBusinessInputs() {
         const readonly = currentPoiMode === "view";
+        const scenic = isScenicType(getSelectedPoiTypes());
         timeStart.disabled = timeEnd.disabled = readonly || allDay.checked;
-        priceInput.disabled = readonly || free.checked;
+        free.disabled = readonly || !scenic;
+        priceInput.disabled = readonly || !scenic || free.checked;
         document.getElementById("poiNextDay").hidden = !(timeStart.value && timeEnd.value && timeEnd.value < timeStart.value);
       }
 
@@ -2085,6 +2102,11 @@
       }
 
       function checkPrice() {
+        if (!isScenicType(getSelectedPoiTypes())) {
+          document.getElementById("poiPriceError").textContent = "";
+          priceInput.removeAttribute("aria-invalid");
+          return true;
+        }
         const raw = priceInput.value.trim();
         const valid = free.checked || raw === "" || (priceInput.validity.valid && /^\d+(?:\.\d)?$/.test(raw));
         document.getElementById("poiPriceError").textContent = valid ? "" : "请填写非负整数或一位小数，免费请勾选免费";
@@ -2110,7 +2132,7 @@
         timeStart.value = startVal;
         timeEnd.value = endVal;
         previousTimes = [timeStart.value, timeEnd.value];
-        const amount = PoiFields.priceOf(poi);
+        const amount = isScenicType(poi.type) ? PoiFields.priceOf(poi) : null;
         free.checked = amount === 0;
         priceInput.value = amount ?? "";
         previousPrice = free.checked ? "" : priceInput.value;
@@ -2410,16 +2432,17 @@
 
       function readPoiFields() {
         const type = getSelectedPoiTypes();
+        const scenic = isScenicType(type);
         return {
           name: document.getElementById("poiName").value.trim(),
           type,
-          ...(isScenicType(type) ? { subCategory: document.getElementById("poiSubCategory").value } : {}),
+          ...(scenic ? { subCategory: document.getElementById("poiSubCategory").value } : {}),
           region: document.getElementById("poiRegion").value,
           enabled: getPoiSwitchState(),
           phone: document.getElementById("poiPhone").value.trim(),
           vrUrl: document.getElementById("poiVrUrl").value.trim(),
           openTime: timeStart.value && timeEnd.value ? timeStart.value + "-" + timeEnd.value : "",
-          ticketPrice: free.checked ? 0 : (priceInput.value !== "" && Number.isFinite(priceInput.valueAsNumber) ? Number(priceInput.valueAsNumber.toFixed(1)) : null),
+          ...(scenic ? { ticketPrice: free.checked ? 0 : (priceInput.value !== "" && Number.isFinite(priceInput.valueAsNumber) ? Number(priceInput.valueAsNumber.toFixed(1)) : null) } : {}),
           tags: [...selectedTags],
           signature: readSignatureValues(type),
           address: document.getElementById("poiAddress").value.trim(),
@@ -2955,7 +2978,7 @@
           subCategory: isScenicType(normalizedTypes)
             ? ("subCategory" in poi ? (SCENIC_SUB_CATEGORIES.includes(poi.subCategory) ? poi.subCategory : "") : resolveScenicSubCategory(poi))
             : "",
-          ticketPrice: PoiFields.priceOf(poi),
+          ticketPrice: isScenicType(normalizedTypes) ? PoiFields.priceOf(poi) : "",
           openTime: PoiFields.timeRange(poi.openTime) || poi.openTime,
           tags: PoiFields.tags(poi.tags),
           signature: PoiFields.signaturesForTypes(poi.signature, normalizedTypes)
@@ -3156,6 +3179,7 @@
           return renderAuditItemsDiff(currLabels, otherLabels, column);
         }
         if (key === "subCategory" && !isScenicType(fields.type)) return "—";
+        if (key === "ticketPrice" && !isScenicType(fields.type)) return "—";
         if (Array.isArray(value) && value.length) {
           return renderAuditItemsDiff(value, other?.[key], column);
         }
@@ -3208,7 +3232,7 @@
           }
           let label = rawLabel;
           if (key === "openTime" && auditTypes.length) label = "营业时间";
-          if (key === "ticketPrice" && auditTypes.length) label = isScenicType(auditTypes) ? "门票价格" : "参考价格";
+          if (key === "ticketPrice") label = "门票价格";
           rows.push({
             label,
             beforeHtml: compare ? renderPoiAuditValue(key, label, before, "before", after) : "",
