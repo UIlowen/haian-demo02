@@ -1621,7 +1621,7 @@
         }
 
         if (metaRatingRow) {
-          const tagsHtml = finalTags.slice(0, 5).map((t) => `<span class="feature-tag">${escapeHtml(t)}</span>`).join("");
+          const tagsHtml = finalTags.map((t) => `<span class="feature-tag">${escapeHtml(t)}</span>`).join("");
           metaRatingRow.innerHTML = `<span class="rating-pill"></span>${tagsHtml}`;
         }
 

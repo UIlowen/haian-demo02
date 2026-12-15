@@ -326,19 +326,28 @@
     }
 
     .item-tag {
-      display: inline-flex;
-      align-items: center;
+      display: inline-block;
+      max-width: 100%;
       font-size: 10px;
       font-weight: 600;
+      line-height: 1.35;
       padding: 2px 6px;
       border-radius: 999px;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .item-tag--feature {
       color: #20794d;
       background: #eefaf3;
       border: 1px solid #ccebd9;
+    }
+
+    .item-tag--category {
+      color: #b85d14;
+      background: #fff5ea;
+      border: 1px solid #f7d9b8;
     }
 
     .item-extra-line {
@@ -348,11 +357,6 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    .item-signature {
-      color: #235c40;
-      font-weight: 600;
     }
 
     .item-review {
@@ -788,11 +792,6 @@
       `;
     }
 
-    function signaturePrefix(bizType) {
-      const label = PoiFields.labels && PoiFields.labels[bizType];
-      return `${label || "招牌推荐"}：`;
-    }
-
     function buildItems(list) {
       return list
         .map((item) => {
@@ -801,20 +800,12 @@
           const ratingHtml = item.rating == null
             ? `<span class="item-rating item-rating--empty">暂无评分</span>`
             : `<span class="item-rating"><i class="ri-star-fill"></i>${Number(item.rating).toFixed(1)}</span>`;
-          let bodyExtra = "";
-          if (isScenic) {
-            const tags = (item.tags || []).slice(0, 3)
-              .map((t) => `<span class="item-tag item-tag--feature">${escapeHtml(t)}</span>`)
-              .join("");
-            if (tags) bodyExtra = `<div class="item-tags">${tags}</div>`;
-          } else {
-            const sigGroup = PoiFields.signatureGroups(item.signature, itemTypes).find((g) => g.items.length > 0);
-            const sigText = sigGroup ? sigGroup.items.slice(0, 2).join(" · ") : "";
-            const sigPrefix = sigGroup ? `${sigGroup.label}：` : signaturePrefix(itemTypes[0]);
-            bodyExtra =
-              `${sigText ? `<div class="item-extra-line item-signature">${escapeHtml(sigPrefix)}${escapeHtml(sigText)}</div>` : ""}` +
-              `${item.reviewSummary ? `<div class="item-extra-line item-review">“${escapeHtml(item.reviewSummary)}”</div>` : ""}`;
-          }
+          const tagsHtml = PoiFields.cardTags(item.tags, item.signature, itemTypes)
+            .map((tag) => `<span class="item-tag item-tag--${tag.kind}">${escapeHtml(tag.text)}</span>`)
+            .join("");
+          const bodyExtra =
+            `${tagsHtml ? `<div class="item-tags">${tagsHtml}</div>` : ""}` +
+            `${!isScenic && item.reviewSummary ? `<div class="item-extra-line item-review">“${escapeHtml(item.reviewSummary)}”</div>` : ""}`;
           const detailLink = buildDetailLink(item);
           return `
             <article class="item" data-link="${escapeHtml(detailLink)}">

@@ -498,19 +498,28 @@
       }
 
       .item-tag {
-        display: inline-flex;
-        align-items: center;
+        display: inline-block;
+        max-width: 100%;
         font-size: 10px;
         font-weight: 600;
+        line-height: 1.35;
         padding: 2px 6px;
         border-radius: 999px;
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .item-tag--feature {
         color: #20794d;
         background: #eefaf3;
         border: 1px solid #ccebd9;
+      }
+
+      .item-tag--category {
+        color: #b85d14;
+        background: #fff5ea;
+        border: 1px solid #f7d9b8;
       }
 
       .item-extra-line {
@@ -520,11 +529,6 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-      }
-
-      .item-signature {
-        color: #235c40;
-        font-weight: 600;
       }
 
       .item-review {
@@ -947,11 +951,6 @@
         return '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
       }
 
-      function signaturePrefix(bizType) {
-        var label = PoiFields.labels && PoiFields.labels[bizType];
-        return (label || "招牌推荐") + "：";
-      }
-
       function buildList() {
         var list = filteredList();
 
@@ -969,22 +968,12 @@
           var ratingHtml = item.rating == null
             ? '<span class="item-rating item-rating--empty">暂无评分</span>'
             : '<span class="item-rating"><i class="ri-star-fill"></i>' + Number(item.rating).toFixed(1) + '</span>';
-          var bodyExtra = "";
-          if (isScenic) {
-            var featureTags = (item.tags || []).slice(0, 3).map(function(t) {
-              return '<span class="item-tag item-tag--feature">' + escapeHtml(t) + '</span>';
-            });
-            if (featureTags.length) {
-              bodyExtra = '<div class="item-tags">' + featureTags.join("") + '</div>';
-            }
-          } else {
-            var sigGroup = PoiFields.signatureGroups(item.signature, itemTypes).find(function(g) { return g.items.length > 0; });
-            var sigText = sigGroup ? sigGroup.items.slice(0, 2).join(" · ") : "";
-            var sigPrefix = sigGroup ? (sigGroup.label + "：") : signaturePrefix(itemTypes[0]);
-            bodyExtra =
-              (sigText ? '<div class="item-extra-line item-signature">' + escapeHtml(sigPrefix) + escapeHtml(sigText) + '</div>' : "") +
-              (item.reviewSummary ? '<div class="item-extra-line item-review">“' + escapeHtml(item.reviewSummary) + '”</div>' : "");
-          }
+          var tagsHtml = PoiFields.cardTags(item.tags, item.signature, itemTypes).map(function(tag) {
+            return '<span class="item-tag item-tag--' + tag.kind + '">' + escapeHtml(tag.text) + '</span>';
+          }).join("");
+          var bodyExtra =
+            (tagsHtml ? '<div class="item-tags">' + tagsHtml + '</div>' : "") +
+            (!isScenic && item.reviewSummary ? '<div class="item-extra-line item-review">“' + escapeHtml(item.reviewSummary) + '”</div>' : "");
           var detailType = isScenic ? "scenic" : "merchant";
           var targetPage = isScenic ? "../scenic-detail-390x844/index.html" : "../merchant-detail-390x844/index.html";
           var sigPayload = JSON.stringify(PoiFields.signaturesForTypes(item.signature, itemTypes));

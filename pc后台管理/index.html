@@ -296,11 +296,33 @@
                   </div>
                   <div class="form-item">
                     <label class="req" id="poiTypeLabel">类别</label>
-                    <div class="poi-type-group" id="poiType" role="group" aria-labelledby="poiTypeLabel" tabindex="-1">
-                      <label class="poi-type-option"><input type="checkbox" name="poiType" value="游玩" checked /><span>景点</span></label>
-                      <label class="poi-type-option"><input type="checkbox" name="poiType" value="美食" /><span>美食</span></label>
-                      <label class="poi-type-option"><input type="checkbox" name="poiType" value="住宿" /><span>住宿</span></label>
-                      <label class="poi-type-option"><input type="checkbox" name="poiType" value="购物" /><span>购物</span></label>
+                    <div class="poi-type-select" id="poiTypeSelect">
+                      <div
+                        class="poi-type-trigger"
+                        id="poiType"
+                        role="combobox"
+                        aria-labelledby="poiTypeLabel"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                        aria-controls="poiTypeDropdown"
+                        tabindex="0"
+                      >
+                        <div class="poi-type-tags" id="poiTypeTags"></div>
+                        <span class="poi-type-arrow" aria-hidden="true"><i class="ri-arrow-down-s-line"></i></span>
+                      </div>
+                      <div
+                        class="poi-type-dropdown"
+                        id="poiTypeDropdown"
+                        role="listbox"
+                        aria-multiselectable="true"
+                        aria-labelledby="poiTypeLabel"
+                        hidden
+                      >
+                        <label class="poi-type-option"><input type="checkbox" name="poiType" value="游玩" checked /><span class="poi-type-check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="poi-type-text">景点</span></label>
+                        <label class="poi-type-option"><input type="checkbox" name="poiType" value="美食" /><span class="poi-type-check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="poi-type-text">美食</span></label>
+                        <label class="poi-type-option"><input type="checkbox" name="poiType" value="住宿" /><span class="poi-type-check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="poi-type-text">住宿</span></label>
+                        <label class="poi-type-option"><input type="checkbox" name="poiType" value="购物" /><span class="poi-type-check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="poi-type-text">购物</span></label>
+                      </div>
                     </div>
                   </div>
                   <div class="form-item" id="poiSubCategoryItem">
@@ -1813,7 +1835,10 @@
       const tagInput = document.getElementById("poiTags");
       const tagList = document.getElementById("poiTagList");
       const tagSuggestions = document.getElementById("poiTagSuggestions");
+      const poiTypeSelect = document.getElementById("poiTypeSelect");
       const poiTypeGroup = document.getElementById("poiType");
+      const poiTypeTags = document.getElementById("poiTypeTags");
+      const poiTypeDropdown = document.getElementById("poiTypeDropdown");
       const signatureGroupsContainer = document.getElementById("poiSignatureGroups");
       const signatureGroupMap = new Map();
       const timeStart = document.getElementById("poiTimeStart");
@@ -1826,15 +1851,63 @@
       let previousPrice = "";
 
       function getSelectedPoiTypes() {
-        const checked = Array.from(poiTypeGroup.querySelectorAll('input[type="checkbox"]:checked'), input => input.value);
+        const checked = Array.from(poiTypeDropdown.querySelectorAll('input[type="checkbox"]:checked'), input => input.value);
         return normalizePoiTypes(checked);
+      }
+
+      function renderPoiTypeChips() {
+        const types = getSelectedPoiTypes();
+        poiTypeTags.replaceChildren();
+        if (!types.length) {
+          const placeholder = document.createElement("span");
+          placeholder.className = "poi-type-placeholder";
+          placeholder.textContent = "请选择类别";
+          poiTypeTags.append(placeholder);
+          return;
+        }
+        types.forEach((value) => {
+          const label = PoiFields.typeLabel(value);
+          const chip = document.createElement("span");
+          chip.className = "poi-type-chip";
+          chip.textContent = label;
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "poi-type-chip-remove poi-edit-only";
+          remove.textContent = "×";
+          remove.setAttribute("aria-label", `移除${label}`);
+          remove.addEventListener("click", (event) => {
+            event.stopPropagation();
+            if (currentPoiMode === "view") return;
+            const input = poiTypeDropdown.querySelector(`input[type="checkbox"][value="${value}"]`);
+            if (input) input.checked = false;
+            handlePoiTypesChange();
+          });
+          chip.append(remove);
+          poiTypeTags.append(chip);
+        });
+      }
+
+      function setPoiTypeDropdownOpen(open) {
+        const shouldOpen = Boolean(open) && currentPoiMode !== "view";
+        poiTypeDropdown.hidden = !shouldOpen;
+        poiTypeGroup.classList.toggle("is-open", shouldOpen);
+        poiTypeGroup.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+      }
+
+      function handlePoiTypesChange() {
+        renderPoiTypeChips();
+        const types = getSelectedPoiTypes();
+        syncSignatureGroups(types);
+        syncPoiSubCategoryField();
+        if (types.length) setPoiFieldError(poiTypeGroup, "");
       }
 
       function setSelectedPoiTypes(types) {
         const selected = new Set(normalizePoiTypes(types));
-        poiTypeGroup.querySelectorAll('input[type="checkbox"]').forEach(input => {
+        poiTypeDropdown.querySelectorAll('input[type="checkbox"]').forEach(input => {
           input.checked = selected.has(input.value);
         });
+        renderPoiTypeChips();
       }
 
       function renderTags() {
@@ -2486,6 +2559,7 @@
       function showPoiList(resetPage = false) {
         if (!canAccess("poi-editor")) return;
         currentPoiMode = "list";
+        setPoiTypeDropdownOpen(false);
         if (resetPage) poiListState.page = 1;
         document.getElementById("poiListSection")?.classList.remove("poi-subview-hidden");
         document.getElementById("poiFormSection")?.classList.add("poi-subview-hidden");
@@ -2521,6 +2595,11 @@
 
         poiFormGrid?.classList.toggle("form-readonly", isReadonly);
         formControls.forEach((el) => { el.disabled = isReadonly; });
+        setPoiTypeDropdownOpen(false);
+        poiTypeGroup.tabIndex = isReadonly ? -1 : 0;
+        if (isReadonly) poiTypeGroup.setAttribute("aria-disabled", "true");
+        else poiTypeGroup.removeAttribute("aria-disabled");
+        renderPoiTypeChips();
         syncBusinessInputs();
         syncPoiSubCategoryField();
         syncSignatureGroups(getSelectedPoiTypes());
@@ -4320,12 +4399,42 @@
           fillPoiForm(e.target.value);
         });
 
-        document.getElementById("poiType")?.addEventListener("change", () => {
-          const types = getSelectedPoiTypes();
-          syncSignatureGroups(types);
-          syncPoiSubCategoryField();
-          if (types.length) setPoiFieldError(poiTypeGroup, "");
+        poiTypeGroup?.addEventListener("click", () => {
+          if (currentPoiMode === "view") return;
+          setPoiTypeDropdownOpen(poiTypeDropdown.hidden);
         });
+
+        poiTypeGroup?.addEventListener("keydown", (event) => {
+          if (currentPoiMode === "view") return;
+          if ((event.key === "Enter" || event.key === " ") && event.target === poiTypeGroup) {
+            event.preventDefault();
+            setPoiTypeDropdownOpen(poiTypeDropdown.hidden);
+          } else if (event.key === "Escape" && !poiTypeDropdown.hidden) {
+            event.preventDefault();
+            setPoiTypeDropdownOpen(false);
+          }
+        });
+
+        poiTypeDropdown?.addEventListener("change", () => {
+          handlePoiTypesChange();
+        });
+
+        poiTypeDropdown?.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && !poiTypeDropdown.hidden) {
+            event.preventDefault();
+            setPoiTypeDropdownOpen(false);
+            poiTypeGroup.focus();
+          }
+        });
+
+        document.addEventListener("click", (event) => {
+          if (poiTypeDropdown.hidden) return;
+          if (!poiTypeSelect?.contains(event.target)) {
+            setPoiTypeDropdownOpen(false);
+          }
+        });
+
+        renderPoiTypeChips();
 
         document.getElementById("poiStatusSwitch")?.addEventListener("click", () => {
           if (!canAccess("poi-editor") || !["edit", "create"].includes(currentPoiMode)) return;
@@ -4348,7 +4457,7 @@
         const clearFieldErrorOnEdit = (event) => {
           const target = event.target;
           if (!target) return;
-          if (target.closest?.("#poiType")) {
+          if (target.closest?.("#poiTypeSelect")) {
             if (getSelectedPoiTypes().length) setPoiFieldError(poiTypeGroup, "");
             return;
           }

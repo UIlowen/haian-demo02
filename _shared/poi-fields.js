@@ -104,6 +104,20 @@ window.PoiFields = (() => {
     return signatureGroups(raw, rawTypes).flatMap(group => group.items);
   }
 
+  function cardTags(rawTags, rawSignature, rawTypes) {
+    const result = [];
+    const featureTag = tags(rawTags)[0];
+    if (featureTag) {
+      result.push({ kind: "feature", text: featureTag });
+    }
+    const firstGroup = signatureGroups(rawSignature, rawTypes)[0];
+    const categoryTag = firstGroup && firstGroup.items[0];
+    if (categoryTag) {
+      result.push({ kind: "category", text: categoryTag, type: firstGroup.type, label: firstGroup.label });
+    }
+    return result;
+  }
+
   function timeRange(raw) {
     const text = String(raw ?? "").trim();
     if (/全天|24\s*小时/.test(text)) return allDay;
@@ -182,6 +196,7 @@ window.PoiFields = (() => {
     signaturesForTypes,
     signatureGroups,
     allSignatureNames,
+    cardTags,
     timeRange,
     priceOf,
     priceText,
