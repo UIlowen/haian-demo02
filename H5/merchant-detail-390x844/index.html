@@ -412,6 +412,11 @@
       }
 
       /* ========== 招牌/特色推荐区 ========== */
+      .signature-groups {
+        display: grid;
+        gap: 12px;
+      }
+
       .signature-list {
         margin-top: 10px;
         display: grid;
@@ -999,17 +1004,19 @@
             </article>
 
             <!-- ========== 推荐区（按业态命名） ========== -->
-            <article class="card" id="signatureCard">
-              <div class="section-title">
-                <i class="ri-award-line"></i>
-                <span id="signatureTitle">招牌菜品</span>
-              </div>
-              <div class="signature-list" id="signatureList">
-                <div class="signature-item"><i class="ri-star-smile-fill"></i><span>红烧河豚</span></div>
-                <div class="signature-item"><i class="ri-star-smile-fill"></i><span>花鼓宴双人套餐</span></div>
-                <div class="signature-item"><i class="ri-star-smile-fill"></i><span>江海米酒炖鸡</span></div>
-              </div>
-            </article>
+            <div class="signature-groups" id="signatureCard">
+              <article class="card">
+                <div class="section-title">
+                  <i class="ri-award-line"></i>
+                  <span id="signatureTitle">招牌菜品</span>
+                </div>
+                <div class="signature-list" id="signatureList">
+                  <div class="signature-item"><i class="ri-star-smile-fill"></i><span>红烧河豚</span></div>
+                  <div class="signature-item"><i class="ri-star-smile-fill"></i><span>花鼓宴双人套餐</span></div>
+                  <div class="signature-item"><i class="ri-star-smile-fill"></i><span>江海米酒炖鸡</span></div>
+                </div>
+              </article>
+            </div>
 
             <!-- ========== 详情介绍模块 ========== -->
             <article class="card">
@@ -1538,7 +1545,10 @@
 
         const finalName = ov.name || payload.name || (basePoi && basePoi.name) || merchantMeta.name;
         const finalRegion = ov.region || payload.region || (basePoi && basePoi.region) || merchantMeta.region;
-        const finalBizType = ov.type || payload.bizType || (basePoi && basePoi.type) || "美食";
+        const parsedBizTypes = PoiFields.types(ov.type || payload.bizType || (basePoi && basePoi.type));
+        const finalBizTypes = parsedBizTypes.length ? parsedBizTypes : ["美食"];
+        const hasScenic = PoiFields.hasScenic(finalBizTypes);
+        const finalBizTypeText = PoiFields.formatTypes(finalBizTypes);
         const finalDistance = (ov.distance !== undefined && ov.distance !== null && ov.distance !== "" && !Number.isNaN(Number(ov.distance)))
           ? Number(ov.distance).toFixed(1)
           : (payload.distance && !Number.isNaN(Number(payload.distance))
@@ -1555,14 +1565,13 @@
             ? PoiFields.tags(ov.tags)
             : (splitListParam(payload.tags).length
               ? PoiFields.tags(payload.tags)
-              : (basePoi && Array.isArray(basePoi.tags) && basePoi.tags.length ? basePoi.tags : [finalBizType, finalRegion])));
-        const finalSignature = Array.isArray(ov.signature)
-          ? PoiFields.names(ov.signature)
-          : (splitListParam(ov.signature).length
-            ? PoiFields.names(ov.signature)
-            : (splitListParam(payload.signature).length
-              ? PoiFields.names(payload.signature)
-              : (basePoi && Array.isArray(basePoi.signature) && basePoi.signature.length ? basePoi.signature : [])));
+              : (basePoi && Array.isArray(basePoi.tags) && basePoi.tags.length ? basePoi.tags : [finalBizTypeText, finalRegion])));
+        const rawSignature = ov.signature != null
+          ? ov.signature
+          : (payload.signature
+            ? payload.signature
+            : (basePoi && basePoi.signature != null ? basePoi.signature : []));
+        const signatureGroups = PoiFields.signatureGroups(rawSignature, finalBizTypes).filter((g) => g.items.length > 0);
 
         if (ov.lng !== undefined && ov.lng !== null && ov.lng !== "" && !Number.isNaN(Number(ov.lng))) {
           merchantLocation.lng = Number(ov.lng);
@@ -1580,19 +1589,19 @@
         merchantName.textContent = finalName;
 
         merchantMeta.region = finalRegion;
-        if (merchantType) merchantType.textContent = finalBizType;
+        if (merchantType) merchantType.textContent = finalBizTypeText;
         distanceText.textContent = `${finalRegion} ${finalDistance}km`;
 
         merchantMeta.address = finalAddress;
         merchantLocation.address = finalAddress;
         addressText.textContent = finalAddress;
 
-        if (openTimeLabel) openTimeLabel.textContent = timeFieldLabel(finalBizType);
+        if (openTimeLabel) openTimeLabel.textContent = timeFieldLabel(finalBizTypes[0]);
         if (openTimeText) openTimeText.textContent = finalOpenTime;
         const priceRow = document.getElementById("priceRow");
         const priceLabel = document.getElementById("priceLabel");
         const ticketText = document.getElementById("ticketText");
-        if (priceLabel) priceLabel.textContent = finalBizType === "游玩" ? "门票价格" : "参考价格";
+        if (priceLabel) priceLabel.textContent = hasScenic ? "门票价格" : "参考价格";
         if (ticketText) ticketText.textContent = finalTicket;
         if (priceRow) priceRow.style.display = finalTicket ? "" : "none";
         if (phoneLink) {
@@ -1616,13 +1625,22 @@
           metaRatingRow.innerHTML = `<span class="rating-pill"></span>${tagsHtml}`;
         }
 
-        if (signatureTitle) signatureTitle.textContent = PoiFields.labels[finalBizType] || signatureSectionTitle(finalBizType);
         const signatureCard = document.getElementById("signatureCard");
-        if (signatureCard) signatureCard.style.display = finalSignature.length ? "" : "none";
-        if (signatureList) {
-          signatureList.innerHTML = finalSignature.map((item) =>
-            `<div class="signature-item"><i class="ri-star-smile-fill"></i><span>${escapeHtml(item)}</span></div>`
-          ).join("");
+        if (signatureCard) {
+          signatureCard.style.display = signatureGroups.length ? "" : "none";
+          signatureCard.innerHTML = signatureGroups.map((group) => `
+            <article class="card" data-signature-type="${escapeHtml(group.type)}">
+              <div class="section-title">
+                <i class="ri-award-line"></i>
+                <span>${escapeHtml(group.label)}</span>
+              </div>
+              <div class="signature-list">
+                ${group.items.map((item) =>
+                  `<div class="signature-item"><i class="ri-star-smile-fill"></i><span>${escapeHtml(item)}</span></div>`
+                ).join("")}
+              </div>
+            </article>
+          `).join("");
         }
 
         const finalThumb = ov.thumb || payload.thumb || (basePoi && basePoi.thumb) || "";

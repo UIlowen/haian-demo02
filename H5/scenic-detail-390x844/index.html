@@ -427,6 +427,11 @@
       }
 
       /* ========== 推荐体验区 ========== */
+      .signature-groups {
+        display: grid;
+        gap: 12px;
+      }
+
       .signature-list {
         margin-top: 10px;
         display: grid;
@@ -1254,17 +1259,19 @@
             </article>
 
             <!-- ========== 推荐体验模块 ========== -->
-            <article class="card" id="signatureCard">
-              <div class="section-title">
-                <i class="ri-sparkling-2-line"></i>
-                <span id="signatureTitle">推荐体验</span>
-              </div>
-              <div class="signature-list" id="signatureList">
-                <div class="signature-item"><i class="ri-checkbox-circle-fill"></i><span>千亩稻田栈道</span></div>
-                <div class="signature-item"><i class="ri-checkbox-circle-fill"></i><span>亲子农耕体验</span></div>
-                <div class="signature-item"><i class="ri-checkbox-circle-fill"></i><span>稻香观景塔</span></div>
-              </div>
-            </article>
+            <div class="signature-groups" id="signatureCard">
+              <article class="card">
+                <div class="section-title">
+                  <i class="ri-sparkling-2-line"></i>
+                  <span id="signatureTitle">推荐体验</span>
+                </div>
+                <div class="signature-list" id="signatureList">
+                  <div class="signature-item"><i class="ri-checkbox-circle-fill"></i><span>千亩稻田栈道</span></div>
+                  <div class="signature-item"><i class="ri-checkbox-circle-fill"></i><span>亲子农耕体验</span></div>
+                  <div class="signature-item"><i class="ri-checkbox-circle-fill"></i><span>稻香观景塔</span></div>
+                </div>
+              </article>
+            </div>
 
 
             <!-- ========== VR导览模块（景区专属） ========== -->
@@ -1912,8 +1919,13 @@
 
         const finalName = ov.name || payload.name || (basePoi && basePoi.name) || scenicMeta.name;
         const finalRegion = ov.region || payload.region || (basePoi && basePoi.region) || scenicMeta.region;
-        const finalBizType = ov.type || payload.bizType || (basePoi && basePoi.type) || "游玩";
-        const finalSubCat = ov.subCategory || payload.subCategory || (basePoi && basePoi.subCategory) || (finalBizType === "游玩" ? "特色景点" : "");
+        const parsedBizTypes = PoiFields.types(ov.type || payload.bizType || (basePoi && basePoi.type));
+        const finalBizTypes = parsedBizTypes.length ? parsedBizTypes : ["游玩"];
+        const hasScenic = PoiFields.hasScenic(finalBizTypes);
+        const finalBizTypeText = PoiFields.formatTypes(finalBizTypes);
+        const finalSubCat = hasScenic
+          ? (ov.subCategory || payload.subCategory || (basePoi && basePoi.subCategory) || "特色景点")
+          : "";
         const finalDistance = (ov.distance !== undefined && ov.distance !== null && ov.distance !== "" && !Number.isNaN(Number(ov.distance)))
           ? Number(ov.distance).toFixed(1)
           : (payload.distance && !Number.isNaN(Number(payload.distance))
@@ -1930,14 +1942,13 @@
             ? PoiFields.tags(ov.tags)
             : (splitListParam(payload.tags).length
               ? PoiFields.tags(payload.tags)
-              : (basePoi && Array.isArray(basePoi.tags) && basePoi.tags.length ? basePoi.tags : [finalBizType, finalRegion])));
-        const finalSignature = Array.isArray(ov.signature)
-          ? PoiFields.names(ov.signature)
-          : (splitListParam(ov.signature).length
-            ? PoiFields.names(ov.signature)
-            : (splitListParam(payload.signature).length
-              ? PoiFields.names(payload.signature)
-              : (basePoi && Array.isArray(basePoi.signature) && basePoi.signature.length ? basePoi.signature : [])));
+              : (basePoi && Array.isArray(basePoi.tags) && basePoi.tags.length ? basePoi.tags : [finalBizTypeText, finalRegion])));
+        const rawSignature = ov.signature != null
+          ? ov.signature
+          : (payload.signature
+            ? payload.signature
+            : (basePoi && basePoi.signature != null ? basePoi.signature : []));
+        const signatureGroups = PoiFields.signatureGroups(rawSignature, finalBizTypes).filter((g) => g.items.length > 0);
 
         if (ov.lng !== undefined && ov.lng !== null && ov.lng !== "" && !Number.isNaN(Number(ov.lng))) {
           scenicLocation.lng = Number(ov.lng);
@@ -1956,7 +1967,7 @@
         if (panoramaTitle) panoramaTitle.textContent = `VR 全景导览 · ${finalName}`;
 
         scenicMeta.region = finalRegion;
-        if (scenicType) scenicType.textContent = finalBizType;
+        if (scenicType) scenicType.textContent = finalBizTypeText;
         if (scenicSubCat) {
           scenicSubCat.textContent = finalSubCat;
           scenicSubCat.style.display = finalSubCat ? "inline-block" : "none";
@@ -1967,7 +1978,7 @@
         scenicLocation.address = finalAddress;
         addressText.textContent = finalAddress;
 
-        if (openTimeLabel) openTimeLabel.textContent = timeFieldLabel(finalBizType);
+        if (openTimeLabel) openTimeLabel.textContent = timeFieldLabel(finalBizTypes[0]);
         if (openTimeText) openTimeText.textContent = finalOpenTime;
         if (ticketText) ticketText.textContent = finalTicket;
         if (phoneLink) {
@@ -1991,13 +2002,22 @@
           metaRatingRow.innerHTML = `<span class="rating-pill"></span>${tagsHtml}`;
         }
 
-        if (signatureTitle) signatureTitle.textContent = PoiFields.labels[finalBizType] || signatureSectionTitle(finalBizType);
         const signatureCard = document.getElementById("signatureCard");
-        if (signatureCard) signatureCard.style.display = finalSignature.length ? "" : "none";
-        if (signatureList) {
-          signatureList.innerHTML = finalSignature.map((item) =>
-            `<div class="signature-item"><i class="ri-checkbox-circle-fill"></i><span>${escapeHtml(item)}</span></div>`
-          ).join("");
+        if (signatureCard) {
+          signatureCard.style.display = signatureGroups.length ? "" : "none";
+          signatureCard.innerHTML = signatureGroups.map((group) => `
+            <article class="card" data-signature-type="${escapeHtml(group.type)}">
+              <div class="section-title">
+                <i class="ri-sparkling-2-line"></i>
+                <span>${escapeHtml(group.label)}</span>
+              </div>
+              <div class="signature-list">
+                ${group.items.map((item) =>
+                  `<div class="signature-item"><i class="ri-checkbox-circle-fill"></i><span>${escapeHtml(item)}</span></div>`
+                ).join("")}
+              </div>
+            </article>
+          `).join("");
         }
 
         const finalThumb = ov.thumb || payload.thumb || (basePoi && basePoi.thumb) || "";

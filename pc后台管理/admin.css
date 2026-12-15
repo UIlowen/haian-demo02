@@ -1326,7 +1326,7 @@ body[data-role="scenic_admin"] #poiStatusSwitch:disabled .switch-dot {
 }
 
 #poiListSection .poi-type-column {
-  width: 84px;
+  min-width: 112px;
   white-space: nowrap;
 }
 
@@ -1613,25 +1613,118 @@ body[data-role="scenic_admin"] #poiStatusSwitch:disabled .switch-dot {
   color: #c93746;
 }
 
-#poiFormGrid :is(.field, .select, .editor, .upload-btn)[aria-invalid="true"] {
+#poiFormGrid :is(.field, .select, .editor, .upload-btn, .poi-type-group)[aria-invalid="true"] {
   border-color: #d64151;
   box-shadow: 0 0 0 2px #d641511a;
 }
 
-#poiFormGrid :is(.field, .select, .editor, .upload-btn)[aria-invalid="true"]:focus {
+#poiFormGrid :is(.field, .select, .editor, .upload-btn, .poi-type-group)[aria-invalid="true"]:focus {
   outline: none;
   border-color: #d64151;
   box-shadow: 0 0 0 3px #d6415129;
 }
 
-#poiSignature {
+.poi-type-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+.poi-type-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 5px 12px;
+  border: 1px solid #d5dfec;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+
+#poiFormSection .form-item .poi-type-option {
+  margin-bottom: 0;
+  font-size: 13px;
+}
+
+.poi-type-option:hover {
+  border-color: #8bb7ed;
+  background: #f5f9ff;
+}
+
+.poi-type-option:has(input:checked) {
+  border-color: #8bb7ed;
+  background: #edf5ff;
+  color: #1f5fb8;
+}
+
+.poi-type-option input[type="checkbox"] {
+  margin: 0;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+
+#poiFormGrid.form-readonly .poi-type-option {
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+#poiSignatureGroups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.poi-signature-group {
+  padding: 12px 14px;
+  border: 1px solid #e4ebf4;
+  border-radius: 10px;
+  background: #f9fbfd;
+}
+
+.poi-signature-group[hidden] {
+  display: none;
+}
+
+.poi-signature-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+#poiFormSection .poi-signature-group-head label {
+  margin-bottom: 0;
+  font-weight: 600;
+  color: #2c3e58;
+}
+
+.poi-signature-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-#poiSignature:not(:empty) + #poiSignatureAdd {
+.poi-signature-list:not(:empty) + .poi-signature-add {
   margin-top: 10px;
+}
+
+.poi-signature-empty {
+  font-size: 13px;
+  color: #94a3b8;
 }
 
 #poiFormSection input:disabled {

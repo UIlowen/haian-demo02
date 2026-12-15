@@ -636,8 +636,13 @@
         const merged = { ...item };
         if (ov.name) merged.name = String(ov.name);
         if (ov.region) merged.region = String(ov.region);
-        if (ov.type) merged.type = String(ov.type);
-        if (ov.subCategory) merged.subCategory = String(ov.subCategory);
+        const mergedTypes = PoiFields.types(ov.type || merged.type);
+        merged.type = mergedTypes.length ? mergedTypes : PoiFields.types(item.type);
+        if ("subCategory" in ov) {
+          merged.subCategory = PoiFields.hasScenic(merged.type) && ov.subCategory ? String(ov.subCategory) : "";
+        } else if (!PoiFields.hasScenic(merged.type)) {
+          merged.subCategory = "";
+        }
         if (ov.thumb) merged.thumb = String(ov.thumb);
         if (ov.address) merged.address = String(ov.address);
         if (ov.openTime) merged.openTime = String(ov.openTime);
@@ -649,7 +654,9 @@
           merged.distance = Number(ov.distance);
         }
         merged.tags = normalizeTags(ov.tags, merged.tags);
-        merged.signature = normalizeArr(ov.signature, merged.signature);
+        merged.signature = ov.signature != null
+          ? PoiFields.signaturesForTypes(ov.signature, merged.type)
+          : PoiFields.signaturesForTypes(merged.signature, merged.type);
         result.push(merged);
       });
 
@@ -657,23 +664,25 @@
         if (seen.has(id)) return;
         const ov = overrides[id];
         if (!ov || typeof ov !== "object" || ov.enabled === false || !ov.name) return;
-        const poiType = ov.type ? String(ov.type) : "游玩";
+        const parsedTypes = PoiFields.types(ov.type);
+        const poiTypes = parsedTypes.length ? parsedTypes : ["游玩"];
+        const isScenicPoi = PoiFields.hasScenic(poiTypes);
         const poiRegion = ov.region ? String(ov.region) : "海安街道";
         const ovTicket = resolveOverrideTicket(ov);
         result.push({
           id,
           name: String(ov.name),
           region: poiRegion,
-          type: poiType,
-          subCategory: ov.subCategory ? String(ov.subCategory) : (poiType === "游玩" ? "特色景点" : ""),
+          type: poiTypes,
+          subCategory: isScenicPoi ? (ov.subCategory ? String(ov.subCategory) : "特色景点") : "",
           distance: (ov.distance !== undefined && ov.distance !== null && !Number.isNaN(Number(ov.distance))) ? Number(ov.distance) : 3.5,
           thumb: ov.thumb ? String(ov.thumb) : "https://picsum.photos/id/1043/800/600",
           address: ov.address ? String(ov.address) : `${poiRegion}精选点位`,
           tags: normalizeTags(ov.tags, []),
           openTime: ov.openTime ? String(ov.openTime) : "08:30-17:30",
           phone: ov.phone ? String(ov.phone) : "",
-          ticket: ovTicket !== undefined ? ovTicket : (poiType === "游玩" ? "免费" : ""),
-          signature: normalizeArr(ov.signature, []),
+          ticket: ovTicket !== undefined ? ovTicket : (isScenicPoi ? "免费" : ""),
+          signature: PoiFields.signaturesForTypes(ov.signature, poiTypes),
           reviewSummary: ov.reviewSummary ? String(ov.reviewSummary) : (ov.desc ? String(ov.desc) : "")
         });
       });
@@ -711,7 +720,9 @@
     }
 
     function itemText(item) {
-      return `${item.name} ${item.region} ${item.type} ${item.subCategory || ""} ${item.address || ""} ${(item.tags || []).join(" ")} ${(item.signature || []).join(" ")}`;
+      const types = PoiFields.types(item.type);
+      const sigNames = PoiFields.allSignatureNames(item.signature, types);
+      return `${item.name} ${item.region} ${types.join(" ")} ${PoiFields.formatTypes(types, " ")} ${item.subCategory || ""} ${item.address || ""} ${(item.tags || []).join(" ")} ${sigNames.join(" ")}`;
     }
 
     function searchIn(list, keyword) {
@@ -785,7 +796,8 @@
     function buildItems(list) {
       return list
         .map((item) => {
-          const isScenic = item.type === "游玩";
+          const itemTypes = PoiFields.types(item.type);
+          const isScenic = PoiFields.hasScenic(itemTypes);
           const ratingHtml = item.rating == null
             ? `<span class="item-rating item-rating--empty">暂无评分</span>`
             : `<span class="item-rating"><i class="ri-star-fill"></i>${Number(item.rating).toFixed(1)}</span>`;
@@ -796,9 +808,11 @@
               .join("");
             if (tags) bodyExtra = `<div class="item-tags">${tags}</div>`;
           } else {
-            const sigText = (item.signature || []).slice(0, 2).join(" · ");
+            const sigGroup = PoiFields.signatureGroups(item.signature, itemTypes).find((g) => g.items.length > 0);
+            const sigText = sigGroup ? sigGroup.items.slice(0, 2).join(" · ") : "";
+            const sigPrefix = sigGroup ? `${sigGroup.label}：` : signaturePrefix(itemTypes[0]);
             bodyExtra =
-              `${sigText ? `<div class="item-extra-line item-signature">${escapeHtml(signaturePrefix(item.type))}${escapeHtml(sigText)}</div>` : ""}` +
+              `${sigText ? `<div class="item-extra-line item-signature">${escapeHtml(sigPrefix)}${escapeHtml(sigText)}</div>` : ""}` +
               `${item.reviewSummary ? `<div class="item-extra-line item-review">“${escapeHtml(item.reviewSummary)}”</div>` : ""}`;
           }
           const detailLink = buildDetailLink(item);
@@ -826,7 +840,8 @@
     }
 
     function buildDetailLink(item) {
-      const isScenic = item.type === "游玩";
+      const itemTypes = PoiFields.types(item.type);
+      const isScenic = PoiFields.hasScenic(itemTypes);
       const itemType = isScenic ? "scenic" : "merchant";
       const targetPage = isScenic ? "../scenic-detail-390x844/index.html" : "../merchant-detail-390x844/index.html";
       const params = new URLSearchParams({
@@ -834,14 +849,14 @@
         type: itemType,
         name: String(item.name || ""),
         region: String(item.region || ""),
-        bizType: String(item.type || ""),
-        subCategory: String(item.subCategory || ""),
+        bizType: itemTypes.join("|"),
+        subCategory: isScenic ? String(item.subCategory || "") : "",
         distance: String(Number(item.distance || 0).toFixed(1)),
         tags: (item.tags || []).join("|"),
         openTime: String(item.openTime || ""),
         phone: String(item.phone || ""),
         ticket: String(item.ticket || ""),
-        signature: (item.signature || []).join("|"),
+        signature: JSON.stringify(PoiFields.signaturesForTypes(item.signature, itemTypes)),
         reviewSummary: String(item.reviewSummary || ""),
         thumb: String(item.thumb || ""),
         address: String(item.address || ""),
@@ -862,8 +877,8 @@
       }
 
       const effectiveList = getEffectiveList();
-      const scenicResult = searchIn(effectiveList.filter((item) => item.type === "游玩"), keyword);
-      const merchantResult = searchIn(effectiveList.filter((item) => item.type !== "游玩"), keyword);
+      const scenicResult = searchIn(effectiveList.filter((item) => PoiFields.hasScenic(item.type)), keyword);
+      const merchantResult = searchIn(effectiveList.filter((item) => !PoiFields.hasScenic(item.type)), keyword);
       const allResults = [...scenicResult, ...merchantResult];
       const total = allResults.length;
       summaryText.textContent = `共找到 ${total} 条结果`;

@@ -1,7 +1,13 @@
 // 点位表单、审核快照及移动端共用。数组中的名称按原样保留，只拆分旧字符串。
 window.PoiFields = (() => {
   const allDay = "00:00-23:59";
+  const categoryOrder = ["游玩", "美食", "住宿", "购物"];
   const labels = { 游玩: "推荐体验", 美食: "招牌菜品", 购物: "特色商品", 住宿: "特色服务" };
+  const maxSignatures = 6;
+
+  function isPlainObject(value) {
+    return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+  }
 
   function names(raw) {
     const items = Array.isArray(raw) ? raw : String(raw ?? "").split(/[,，、|\n]/);
@@ -10,6 +16,92 @@ window.PoiFields = (() => {
 
   function tags(raw) {
     return [...new Set(names(raw))];
+  }
+
+  function normalizeType(raw) {
+    const value = String(raw ?? "").trim();
+    return value === "景点" ? "游玩" : value;
+  }
+
+  function types(raw) {
+    const list = names(raw).map(normalizeType).filter(Boolean);
+    const unique = [...new Set(list)];
+    const ordered = categoryOrder.filter(cat => unique.includes(cat));
+    const extras = unique.filter(cat => !categoryOrder.includes(cat));
+    return [...ordered, ...extras];
+  }
+
+  function hasScenic(raw) {
+    return types(raw).includes("游玩");
+  }
+
+  function typeLabel(raw) {
+    const normalized = normalizeType(raw);
+    return normalized === "游玩" ? "景点" : normalized;
+  }
+
+  function formatTypes(raw, sep = "、") {
+    return types(raw).map(typeLabel).join(sep);
+  }
+
+  function parseSignatureObject(raw) {
+    if (isPlainObject(raw)) return raw;
+    if (typeof raw === "string" && raw.trim().startsWith("{")) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (isPlainObject(parsed)) return parsed;
+      } catch {}
+    }
+    return null;
+  }
+
+  function signatures(raw, fallbackTypes) {
+    const obj = parseSignatureObject(raw);
+    if (obj) {
+      const merged = {};
+      for (const [key, val] of Object.entries(obj)) {
+        const cat = normalizeType(key);
+        if (!cat) continue;
+        const list = names(val);
+        merged[cat] = [...(merged[cat] || []), ...list].slice(0, maxSignatures);
+      }
+      const ordered = {};
+      for (const cat of categoryOrder) {
+        if (cat in merged) ordered[cat] = merged[cat];
+      }
+      for (const [cat, list] of Object.entries(merged)) {
+        if (!(cat in ordered)) ordered[cat] = list;
+      }
+      return ordered;
+    }
+    const items = names(raw).slice(0, maxSignatures);
+    const cats = types(fallbackTypes);
+    if (!cats.length) return items.length ? { 游玩: items } : {};
+    return { [cats[0]]: items };
+  }
+
+  function signaturesForTypes(raw, rawTypes) {
+    const cats = types(rawTypes);
+    const map = signatures(raw, cats);
+    const result = {};
+    for (const cat of cats) {
+      result[cat] = Array.isArray(map[cat]) ? map[cat].slice(0, maxSignatures) : [];
+    }
+    return result;
+  }
+
+  function signatureGroups(raw, rawTypes) {
+    const cats = types(rawTypes);
+    const map = signatures(raw, cats);
+    return cats.map(cat => ({
+      type: cat,
+      label: labels[cat] || "推荐体验",
+      items: Array.isArray(map[cat]) ? map[cat] : []
+    }));
+  }
+
+  function allSignatureNames(raw, rawTypes) {
+    return signatureGroups(raw, rawTypes).flatMap(group => group.items);
   }
 
   function timeRange(raw) {
@@ -49,8 +141,21 @@ window.PoiFields = (() => {
       poi[key] = value;
       changed = true;
     }
+    if ("type" in poi) {
+      const nextTypes = types(poi.type);
+      if (nextTypes.length || Array.isArray(poi.type)) set("type", nextTypes);
+    }
     if ("tags" in poi) set("tags", tags(poi.tags));
-    if ("signature" in poi) set("signature", names(poi.signature));
+    if ("signature" in poi) {
+      const cats = "type" in poi ? types(poi.type) : [];
+      if (parseSignatureObject(poi.signature)) {
+        set("signature", cats.length ? signaturesForTypes(poi.signature, cats) : signatures(poi.signature));
+      } else if ("type" in poi) {
+        set("signature", cats.length ? signaturesForTypes(poi.signature, cats) : signatures(poi.signature));
+      } else {
+        set("signature", names(poi.signature).slice(0, maxSignatures));
+      }
+    }
     const range = timeRange(poi.openTime);
     if (range) set("openTime", range);
     const amount = priceOf(poi);
@@ -61,5 +166,25 @@ window.PoiFields = (() => {
     return changed;
   }
 
-  return { allDay, labels, names, tags, timeRange, priceOf, priceText, migrate };
+  return {
+    allDay,
+    categoryOrder,
+    labels,
+    maxSignatures,
+    names,
+    tags,
+    normalizeType,
+    types,
+    hasScenic,
+    typeLabel,
+    formatTypes,
+    signatures,
+    signaturesForTypes,
+    signatureGroups,
+    allSignatureNames,
+    timeRange,
+    priceOf,
+    priceText,
+    migrate
+  };
 })();

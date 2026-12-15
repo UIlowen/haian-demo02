@@ -295,13 +295,13 @@
                     <input class="field" id="poiName" value="里下河稻梦田园" placeholder="请输入点位名称" required />
                   </div>
                   <div class="form-item">
-                    <label class="req" for="poiType">类别</label>
-                    <select class="select" id="poiType" required>
-                      <option value="美食">美食</option>
-                      <option value="游玩" selected>景点</option>
-                      <option value="住宿">住宿</option>
-                      <option value="购物">购物</option>
-                    </select>
+                    <label class="req" id="poiTypeLabel">类别</label>
+                    <div class="poi-type-group" id="poiType" role="group" aria-labelledby="poiTypeLabel" tabindex="-1">
+                      <label class="poi-type-option"><input type="checkbox" name="poiType" value="游玩" checked /><span>景点</span></label>
+                      <label class="poi-type-option"><input type="checkbox" name="poiType" value="美食" /><span>美食</span></label>
+                      <label class="poi-type-option"><input type="checkbox" name="poiType" value="住宿" /><span>住宿</span></label>
+                      <label class="poi-type-option"><input type="checkbox" name="poiType" value="购物" /><span>购物</span></label>
+                    </div>
                   </div>
                   <div class="form-item" id="poiSubCategoryItem">
                     <label class="req" for="poiSubCategory">类型</label>
@@ -405,9 +405,7 @@
                     <div class="poi-error" id="poiPriceError" role="alert"></div>
                   </div>
                   <div class="form-item poi-full">
-                    <label for="poiSignatureAdd"><span id="poiSignatureLabel">推荐体验</span> <span class="poi-count" id="poiSignatureCount"></span></label>
-                    <div id="poiSignature" role="group" aria-labelledby="poiSignatureLabel"></div>
-                    <button class="btn-default poi-edit-only" type="button" id="poiSignatureAdd">＋ 新增一项</button>
+                    <div id="poiSignatureGroups" aria-label="推荐项编辑"></div>
                   </div>
                 </section>
 
@@ -902,18 +900,19 @@
 
       // 底层数据保持「游玩」兼容 H5，后台展示统一映射为「景点」。
       function normalizePoiType(type) {
-        const value = String(type ?? "").trim();
-        return value === "景点" ? "游玩" : value;
+        return PoiFields.normalizeType(type);
+      }
+
+      function normalizePoiTypes(type) {
+        return PoiFields.types(type);
       }
 
       function isScenicType(type) {
-        return normalizePoiType(type) === "游玩";
+        return PoiFields.hasScenic(type);
       }
 
       function formatPoiType(type) {
-        const normalized = normalizePoiType(type);
-        if (!normalized) return "—";
-        return normalized === "游玩" ? "景点" : normalized;
+        return PoiFields.formatTypes(type) || "—";
       }
 
       // 只审核可提交的表单字段，评分由评论计算。
@@ -1320,7 +1319,7 @@
         const rows = readComments();
         const key = query.keyword.trim().toLowerCase();
         const filtered = rows.filter((item) => {
-          const typeOK = query.type === "全部类型" || normalizePoiType(item.type) === normalizePoiType(query.type);
+          const typeOK = query.type === "全部类型" || normalizePoiTypes(item.type).includes(normalizePoiType(query.type));
           const statusOK = matchStatus(item, query.status);
           const timeOK = inTimeRange(item.time, query.timeRange);
           const keywordOK = !key || item.user.toLowerCase().includes(key) || item.text.toLowerCase().includes(key);
@@ -1733,6 +1732,10 @@
               ? prevOverride.enabled !== false
               : existingBase.enabled !== false;
 
+        const resolvedTypes = normalizePoiTypes(data.type ?? prevOverride.type ?? existingBase.type);
+        const finalTypes = resolvedTypes.length ? resolvedTypes : ["游玩"];
+        const resolvedSignature = PoiFields.signaturesForTypes(data.signature ?? existingBase.signature, finalTypes);
+
         const overridePayload = {
           ...prevOverride,
           name: data.name || prevOverride.name || existingBase.name || "",
@@ -1740,11 +1743,11 @@
             ? (PoiFields.timeRange(data.openTime) || "")
             : (PoiFields.timeRange(existingBase.openTime) || existingBase.openTime || ""),
           phone: data.phone != null ? data.phone : (prevOverride.phone || existingBase.phone || ""),
-          signature: PoiFields.names(data.signature ?? existingBase.signature),
+          signature: resolvedSignature,
           tags: PoiFields.tags(data.tags ?? existingBase.tags),
           ticket: PoiFields.priceText(amount),
           ticketPrice: amount,
-          type: normalizePoiType(data.type || prevOverride.type || existingBase.type) || "游玩",
+          type: finalTypes,
           region: data.region || prevOverride.region || existingBase.region || "曲塘镇",
           address: data.address != null ? data.address : (prevOverride.address || existingBase.address || ""),
           lng: data.lng != null ? data.lng : (prevOverride.lng || existingBase.lng || ""),
@@ -1789,6 +1792,7 @@
           ...prevAdminPoi,
           ...nextAdminData,
           id: poiId,
+          type: overridePayload.type,
           ticket: overridePayload.ticket,
           ticketPrice: amount,
           signature: overridePayload.signature,
@@ -1809,8 +1813,9 @@
       const tagInput = document.getElementById("poiTags");
       const tagList = document.getElementById("poiTagList");
       const tagSuggestions = document.getElementById("poiTagSuggestions");
-      const signatureList = document.getElementById("poiSignature");
-      const addSignature = document.getElementById("poiSignatureAdd");
+      const poiTypeGroup = document.getElementById("poiType");
+      const signatureGroupsContainer = document.getElementById("poiSignatureGroups");
+      const signatureGroupMap = new Map();
       const timeStart = document.getElementById("poiTimeStart");
       const timeEnd = document.getElementById("poiTimeEnd");
       const allDay = document.getElementById("poiAllDay");
@@ -1819,6 +1824,18 @@
       let selectedTags = [];
       let previousTimes = [];
       let previousPrice = "";
+
+      function getSelectedPoiTypes() {
+        const checked = Array.from(poiTypeGroup.querySelectorAll('input[type="checkbox"]:checked'), input => input.value);
+        return normalizePoiTypes(checked);
+      }
+
+      function setSelectedPoiTypes(types) {
+        const selected = new Set(normalizePoiTypes(types));
+        poiTypeGroup.querySelectorAll('input[type="checkbox"]').forEach(input => {
+          input.checked = selected.has(input.value);
+        });
+      }
 
       function renderTags() {
         document.getElementById("poiTagCount").textContent = `${selectedTags.length} / 5`;
@@ -1862,24 +1879,73 @@
         return added;
       }
 
-      function updateSignatureFieldLabel(type) {
-        const normalizedType = normalizePoiType(type);
-        const scenic = isScenicType(normalizedType);
-        const label = PoiFields.labels[normalizedType] || "推荐体验";
-        document.getElementById("poiTimeLabel").textContent = "营业时间";
-        document.getElementById("poiPriceLabel").textContent = scenic ? "门票价格" : "参考价格";
-        document.getElementById("poiSignatureLabel").textContent = label;
-        const rows = signatureList.querySelectorAll("input");
+      function ensureSignatureGroups() {
+        if (signatureGroupMap.size) return;
+        PoiFields.categoryOrder.forEach((cat) => {
+          const label = PoiFields.labels[cat] || "推荐体验";
+          const group = document.createElement("div");
+          group.className = "poi-signature-group";
+          group.dataset.category = cat;
+          group.hidden = true;
+
+          const head = document.createElement("div");
+          head.className = "poi-signature-group-head";
+          const titleLabel = document.createElement("label");
+          titleLabel.id = `poiSignatureLabel_${cat}`;
+          const titleText = document.createElement("span");
+          titleText.textContent = label;
+          const countEl = document.createElement("span");
+          countEl.className = "poi-count";
+          titleLabel.append(titleText, " ", countEl);
+          head.append(titleLabel);
+
+          const list = document.createElement("div");
+          list.className = "poi-signature-list";
+          list.setAttribute("role", "group");
+          list.setAttribute("aria-labelledby", titleLabel.id);
+
+          const emptyEl = document.createElement("div");
+          emptyEl.className = "poi-signature-empty";
+          emptyEl.textContent = "暂未填写";
+          emptyEl.hidden = true;
+
+          const addBtn = document.createElement("button");
+          addBtn.type = "button";
+          addBtn.className = "btn-default poi-edit-only poi-signature-add";
+          addBtn.textContent = "＋ 新增一项";
+          addBtn.onclick = () => {
+            if (list.childElementCount >= PoiFields.maxSignatures) return;
+            appendSignatureRow(cat, "").focus();
+            updateSignatureGroupMeta(cat);
+          };
+
+          group.append(head, list, emptyEl, addBtn);
+          signatureGroupsContainer.append(group);
+          signatureGroupMap.set(cat, { group, label, list, countEl, emptyEl, addBtn });
+        });
+      }
+
+      function updateSignatureGroupMeta(cat) {
+        const entry = signatureGroupMap.get(cat);
+        if (!entry) return;
+        const { label, list, countEl, emptyEl, addBtn } = entry;
+        const rows = list.querySelectorAll("input");
+        const readonly = currentPoiMode === "view";
         rows.forEach((input, i) => {
           input.placeholder = "请输入" + label + "名称";
           input.setAttribute("aria-label", `${label} ${i + 1}`);
-          input.nextElementSibling.setAttribute("aria-label", `删除第 ${i + 1} 项`);
+          input.disabled = readonly;
+          input.nextElementSibling.setAttribute("aria-label", `删除${label}第 ${i + 1} 项`);
         });
-        document.getElementById("poiSignatureCount").textContent = `${rows.length} / 6`;
-        addSignature.disabled = rows.length >= 6 || currentPoiMode === "view";
+        countEl.textContent = `${rows.length} / ${PoiFields.maxSignatures}`;
+        addBtn.disabled = rows.length >= PoiFields.maxSignatures || readonly;
+        emptyEl.hidden = !(readonly && rows.length === 0);
       }
 
-      function appendSignature(value) {
+      function appendSignatureRow(cat, value) {
+        ensureSignatureGroups();
+        const entry = signatureGroupMap.get(cat);
+        if (!entry) return null;
         const row = document.createElement("div");
         row.className = "poi-line";
         const input = document.createElement("input");
@@ -1892,11 +1958,38 @@
         remove.textContent = "删除";
         remove.onclick = () => {
           row.remove();
-          updateSignatureFieldLabel(document.getElementById("poiType").value);
+          updateSignatureGroupMeta(cat);
         };
         row.append(input, remove);
-        signatureList.append(row);
+        entry.list.append(row);
         return input;
+      }
+
+      function syncSignatureGroups(selectedTypes) {
+        ensureSignatureGroups();
+        const types = normalizePoiTypes(selectedTypes);
+        const scenic = isScenicType(types);
+        document.getElementById("poiTimeLabel").textContent = "营业时间";
+        document.getElementById("poiPriceLabel").textContent = scenic ? "门票价格" : "参考价格";
+        signatureGroupMap.forEach((entry, cat) => {
+          const active = types.includes(cat);
+          entry.group.hidden = !active;
+          if (active && !entry.list.childElementCount && currentPoiMode !== "view") {
+            appendSignatureRow(cat, "");
+          }
+          updateSignatureGroupMeta(cat);
+        });
+      }
+
+      function readSignatureValues(selectedTypes) {
+        const types = normalizePoiTypes(selectedTypes);
+        const map = {};
+        types.forEach((cat) => {
+          const entry = signatureGroupMap.get(cat);
+          const inputs = entry ? Array.from(entry.list.querySelectorAll("input"), input => input.value) : [];
+          map[cat] = PoiFields.names(inputs).slice(0, PoiFields.maxSignatures);
+        });
+        return map;
       }
 
       function syncBusinessInputs() {
@@ -1927,12 +2020,16 @@
       }
 
       function fillBusinessInputs(poi) {
+        ensureSignatureGroups();
         selectedTags = PoiFields.tags(poi.tags);
         tagInput.value = "";
         renderTags();
-        signatureList.replaceChildren();
-        PoiFields.names(poi.signature).forEach(appendSignature);
-        if (!signatureList.childElementCount && currentPoiMode !== "view") appendSignature("");
+        signatureGroupMap.forEach(({ list }) => list.replaceChildren());
+        const sigMap = PoiFields.signatures(poi.signature, poi.type);
+        PoiFields.categoryOrder.forEach((cat) => {
+          (sigMap[cat] || []).forEach((val) => appendSignatureRow(cat, val));
+        });
+        syncSignatureGroups(getSelectedPoiTypes());
 
         const range = PoiFields.timeRange(poi.openTime);
         allDay.checked = range === PoiFields.allDay;
@@ -1973,10 +2070,13 @@
           showToast(document.getElementById("poiPriceError").textContent);
           return false;
         }
-        if (signatureList.childElementCount > 6) {
-          focusPoiField(signatureList.querySelector("input"));
-          showToast("名称列表最多 6 项，请删除多余项");
-          return false;
+        for (const cat of getSelectedPoiTypes()) {
+          const entry = signatureGroupMap.get(cat);
+          if (entry && entry.list.childElementCount > PoiFields.maxSignatures) {
+            focusPoiField(entry.list.querySelector("input"));
+            showToast(`${entry.label}最多 ${PoiFields.maxSignatures} 项，请删除多余项`);
+            return false;
+          }
         }
         return true;
       }
@@ -1995,11 +2095,7 @@
           button.onclick = () => addTag(tag);
           tagSuggestions.append(button);
         }
-        addSignature.onclick = () => {
-          if (signatureList.childElementCount >= 6) return;
-          appendSignature("").focus();
-          updateSignatureFieldLabel(document.getElementById("poiType").value);
-        };
+        ensureSignatureGroups();
         timeStart.oninput = timeEnd.oninput = checkTimes;
         allDay.onchange = () => {
           if (allDay.checked) previousTimes = [timeStart.value, timeEnd.value];
@@ -2017,7 +2113,7 @@
       }
 
       function syncPoiSubCategoryField() {
-        const isScenic = isScenicType(document.getElementById("poiType").value);
+        const isScenic = isScenicType(getSelectedPoiTypes());
         const item = document.getElementById("poiSubCategoryItem");
         const select = document.getElementById("poiSubCategory");
         item.hidden = !isScenic;
@@ -2127,7 +2223,7 @@
         const poi = isNew
           ? {
               name: "",
-              type: "游玩",
+              type: ["游玩"],
               subCategory: "",
               region: "曲塘镇",
               enabled: true,
@@ -2136,7 +2232,7 @@
               openTime: "",
               ticketPrice: null,
               tags: [],
-              signature: [],
+              signature: { 游玩: [] },
               address: "",
               lng: "120.4500",
               lat: "32.5400",
@@ -2169,9 +2265,10 @@
 
       function setPoiFormFields(poi) {
         clearPoiFormErrors();
-        const poiType = normalizePoiType(poi.type) || "游玩";
+        const poiTypes = normalizePoiTypes(poi.type);
+        const finalTypes = poiTypes.length ? poiTypes : ["游玩"];
         document.getElementById("poiName").value = poi.name || "";
-        document.getElementById("poiType").value = poiType;
+        setSelectedPoiTypes(finalTypes);
         document.getElementById("poiSubCategory").value = "subCategory" in poi
           ? (SCENIC_SUB_CATEGORIES.includes(poi.subCategory) ? poi.subCategory : "")
           : resolveScenicSubCategory(poi);
@@ -2193,7 +2290,7 @@
         }
         setPoiVideoFile(poi.videoFile || "");
 
-        updateSignatureFieldLabel(poiType);
+        syncSignatureGroups(finalTypes);
       }
 
       function setPoiVideoFile(name) {
@@ -2239,7 +2336,7 @@
       }
 
       function readPoiFields() {
-        const type = normalizePoiType(document.getElementById("poiType").value) || "游玩";
+        const type = getSelectedPoiTypes();
         return {
           name: document.getElementById("poiName").value.trim(),
           type,
@@ -2251,7 +2348,7 @@
           openTime: timeStart.value && timeEnd.value ? timeStart.value + "-" + timeEnd.value : "",
           ticketPrice: free.checked ? 0 : (priceInput.value !== "" && Number.isFinite(priceInput.valueAsNumber) ? Number(priceInput.valueAsNumber.toFixed(1)) : null),
           tags: [...selectedTags],
-          signature: PoiFields.names(Array.from(signatureList.querySelectorAll("input"), input => input.value)),
+          signature: readSignatureValues(type),
           address: document.getElementById("poiAddress").value.trim(),
           lng: document.getElementById("poiLng").value.trim(),
           lat: document.getElementById("poiLat").value.trim(),
@@ -2313,7 +2410,7 @@
             if (!names.some((name) => String(name || "").toLowerCase().includes(kw))) return false;
           }
           if (region && region !== "全部行政" && region !== "全部区域" && p.region !== region) return false;
-          if (type && type !== "全部类别" && type !== "全部类型" && normalizePoiType(p.type) !== normalizePoiType(type)) return false;
+          if (type && type !== "全部类别" && type !== "全部类型" && !normalizePoiTypes(p.type).includes(normalizePoiType(type))) return false;
           if (subCategory && (!isScenicType(p.type) || p.subCategory !== subCategory)) return false;
           const isEnabled = p.enabled !== false;
           if (status === "启用" && !isEnabled) return false;
@@ -2426,6 +2523,7 @@
         formControls.forEach((el) => { el.disabled = isReadonly; });
         syncBusinessInputs();
         syncPoiSubCategoryField();
+        syncSignatureGroups(getSelectedPoiTypes());
         // 首次发布前，只有平台管理员可以设置初始状态。
         statusSwitch.disabled = isReadonly || (currentRole !== "admin" && (!poi || poi.unpublished));
 
@@ -2593,8 +2691,8 @@
 
       const POI_REQUIRED_FIELDS = [
         { id: "poiName", label: "点位名称", action: "填写", check: (el) => el.value.trim() !== "" },
-        { id: "poiType", label: "类别", action: "选择", check: (el) => el.value.trim() !== "" },
-        { id: "poiSubCategory", label: "类型", action: "选择", when: () => isScenicType(document.getElementById("poiType")?.value), check: (el) => el.value.trim() !== "" },
+        { id: "poiType", label: "类别", action: "选择", check: () => getSelectedPoiTypes().length > 0 },
+        { id: "poiSubCategory", label: "类型", action: "选择", when: () => isScenicType(getSelectedPoiTypes()), check: (el) => el.value.trim() !== "" },
         { id: "poiRegion", label: "所属行政", action: "选择", check: (el) => el.value.trim() !== "" },
         { id: "poiAddress", label: "详细地址", action: "填写", check: (el) => el.value.trim() !== "" },
         { id: "poiLng", label: "经度", action: "填写", check: (el) => el.value.trim() !== "" },
@@ -2770,18 +2868,18 @@
 
       // 将旧数据投影到表单字段，补齐缺省值，避免把未提交的字段误报为清空。
       function poiAuditSnapshot(poi) {
-        const normalizedType = normalizePoiType(poi.type);
+        const normalizedTypes = normalizePoiTypes(poi.type);
         const values = {
           ...poi,
-          type: normalizedType,
+          type: normalizedTypes,
           enabled: poi.enabled !== false,
-          subCategory: isScenicType(normalizedType)
+          subCategory: isScenicType(normalizedTypes)
             ? ("subCategory" in poi ? (SCENIC_SUB_CATEGORIES.includes(poi.subCategory) ? poi.subCategory : "") : resolveScenicSubCategory(poi))
             : "",
           ticketPrice: PoiFields.priceOf(poi),
           openTime: PoiFields.timeRange(poi.openTime) || poi.openTime,
           tags: PoiFields.tags(poi.tags),
-          signature: PoiFields.names(poi.signature)
+          signature: PoiFields.signaturesForTypes(poi.signature, normalizedTypes)
         };
         return Object.fromEntries(POI_AUDIT_FIELDS.map(([key]) => [key, values[key] ?? ""]));
       }
@@ -2953,22 +3051,34 @@
         });
       }
 
+      function renderAuditItemsDiff(value, otherValue, column) {
+        if (!Array.isArray(value) || !value.length) {
+          if (column === "after") return "已清空";
+          return '<span class="audit-empty">未填写</span>';
+        }
+        const remaining = [...(Array.isArray(otherValue) ? otherValue : [])];
+        const items = value.map(name => {
+          const index = remaining.indexOf(name);
+          const safe = escapeHtml(name);
+          if (index >= 0) remaining.splice(index, 1);
+          else if (column === "before") return `<li><del>${safe}</del></li>`;
+          else if (column === "after") return `<li><ins>${safe}</ins></li>`;
+          return `<li>${safe}</li>`;
+        });
+        return `<ul class="audit-items">${items.join("")}</ul>`;
+      }
+
       function renderPoiAuditValue(key, label, fields, column, other) {
         const value = fields[key];
         if (key === "enabled") return value === false ? "禁用" : "启用";
-        if (key === "type" && value) return escapeHtml(formatPoiType(value));
+        if (key === "type") {
+          const currLabels = normalizePoiTypes(value).map(PoiFields.typeLabel);
+          const otherLabels = other ? normalizePoiTypes(other[key]).map(PoiFields.typeLabel) : [];
+          return renderAuditItemsDiff(currLabels, otherLabels, column);
+        }
         if (key === "subCategory" && !isScenicType(fields.type)) return "—";
         if (Array.isArray(value) && value.length) {
-          const remaining = [...(other?.[key] || [])];
-          const items = value.map(name => {
-            const index = remaining.indexOf(name);
-            const safe = escapeHtml(name);
-            if (index >= 0) remaining.splice(index, 1);
-            else if (column === "before") return `<li><del>${safe}</del></li>`;
-            else if (column === "after") return `<li><ins>${safe}</ins></li>`;
-            return `<li>${safe}</li>`;
-          });
-          return `<ul class="audit-items">${items.join("")}</ul>`;
+          return renderAuditItemsDiff(value, other?.[key], column);
         }
         const text = key === "ticketPrice" ? PoiFields.priceText(PoiFields.priceOf(fields))
           : Array.isArray(value) ? "" : value;
@@ -2994,13 +3104,38 @@
         const isNew = item.type === "新增点位";
         const { before, after } = item;
         const compare = !isNew && !!before;
-        const auditType = after.type || before?.type;
-        const rows = (compare ? changedPoiFields(before, after) : POI_AUDIT_FIELDS).map(([key, label]) => {
-          if (key === "signature") label = PoiFields.labels[normalizePoiType(auditType)] || label;
-          if (key === "openTime" && auditType) label = "营业时间";
-          if (key === "ticketPrice" && auditType) label = isScenicType(auditType) ? "门票价格" : "参考价格";
-          return [key, label];
-        });
+        const auditTypes = normalizePoiTypes(after.type || before?.type);
+        const baseFields = compare ? changedPoiFields(before, after) : POI_AUDIT_FIELDS;
+        const rows = [];
+        for (const [key, rawLabel] of baseFields) {
+          if (key === "signature") {
+            const beforeSig = before ? PoiFields.signatures(before.signature, before.type) : {};
+            const afterSig = PoiFields.signatures(after.signature, after.type);
+            const cats = compare
+              ? normalizePoiTypes([...normalizePoiTypes(before.type), ...normalizePoiTypes(after.type), ...Object.keys(beforeSig), ...Object.keys(afterSig)])
+              : normalizePoiTypes(after.type);
+            for (const cat of cats) {
+              const bList = Array.isArray(beforeSig[cat]) ? beforeSig[cat] : [];
+              const aList = Array.isArray(afterSig[cat]) ? afterSig[cat] : [];
+              if (compare && JSON.stringify(bList) === JSON.stringify(aList)) continue;
+              const sigLabel = PoiFields.labels[cat] || rawLabel;
+              rows.push({
+                label: sigLabel,
+                beforeHtml: compare ? renderAuditItemsDiff(bList, aList, "before") : "",
+                afterHtml: renderAuditItemsDiff(aList, bList, compare ? "after" : "full")
+              });
+            }
+            continue;
+          }
+          let label = rawLabel;
+          if (key === "openTime" && auditTypes.length) label = "营业时间";
+          if (key === "ticketPrice" && auditTypes.length) label = isScenicType(auditTypes) ? "门票价格" : "参考价格";
+          rows.push({
+            label,
+            beforeHtml: compare ? renderPoiAuditValue(key, label, before, "before", after) : "",
+            afterHtml: renderPoiAuditValue(key, label, after, compare ? "after" : "full", before)
+          });
+        }
         if (!rows.length) return '<div class="audit-payload-box">无字段变更</div>';
 
         const title = compare ? `共变更 ${rows.length} 个字段` : "点位提交内容";
@@ -3016,11 +3151,11 @@
                 ${compare ? '<th scope="col">变更前</th><th scope="col">变更后</th>' : '<th scope="col">提交内容</th>'}
               </tr></thead>
               <tbody>
-                ${rows.map(([key, label]) => `
+                ${rows.map((row) => `
                   <tr>
-                    <th scope="row">${label}</th>
-                    ${compare ? `<td class="audit-before">${renderPoiAuditValue(key, label, before, "before", after)}</td>` : ""}
-                    <td class="${compare ? "audit-after" : ""}">${renderPoiAuditValue(key, label, after, compare ? "after" : "full", before)}</td>
+                    <th scope="row">${escapeHtml(row.label)}</th>
+                    ${compare ? `<td class="audit-before">${row.beforeHtml}</td>` : ""}
+                    <td class="${compare ? "audit-after" : ""}">${row.afterHtml}</td>
                   </tr>`).join("")}
               </tbody>
             </table>
@@ -4185,9 +4320,11 @@
           fillPoiForm(e.target.value);
         });
 
-        document.getElementById("poiType")?.addEventListener("change", (e) => {
-          updateSignatureFieldLabel(e.target.value);
+        document.getElementById("poiType")?.addEventListener("change", () => {
+          const types = getSelectedPoiTypes();
+          syncSignatureGroups(types);
           syncPoiSubCategoryField();
+          if (types.length) setPoiFieldError(poiTypeGroup, "");
         });
 
         document.getElementById("poiStatusSwitch")?.addEventListener("click", () => {
@@ -4210,7 +4347,12 @@
         const poiFormGridEl = document.getElementById("poiFormGrid");
         const clearFieldErrorOnEdit = (event) => {
           const target = event.target;
-          if (!target?.id) return;
+          if (!target) return;
+          if (target.closest?.("#poiType")) {
+            if (getSelectedPoiTypes().length) setPoiFieldError(poiTypeGroup, "");
+            return;
+          }
+          if (!target.id) return;
           const rule = POI_REQUIRED_FIELDS.find((item) => item.id === target.id);
           if (rule && (!rule.when || rule.when()) && rule.check(target)) setPoiFieldError(target, "");
           else if (target.id === "poiVrUrl") setPoiFieldError(target, "");

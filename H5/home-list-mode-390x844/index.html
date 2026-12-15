@@ -799,8 +799,13 @@
           var merged = Object.assign({}, item);
           if (ov.name) merged.name = String(ov.name);
           if (ov.region) merged.region = String(ov.region);
-          if (ov.type) merged.type = String(ov.type);
-          if (ov.subCategory) merged.subCategory = String(ov.subCategory);
+          var mergedTypes = PoiFields.types(ov.type || merged.type);
+          merged.type = mergedTypes.length ? mergedTypes : PoiFields.types(item.type);
+          if ("subCategory" in ov) {
+            merged.subCategory = PoiFields.hasScenic(merged.type) && ov.subCategory ? String(ov.subCategory) : "";
+          } else if (!PoiFields.hasScenic(merged.type)) {
+            merged.subCategory = "";
+          }
           if (ov.thumb) merged.thumb = String(ov.thumb);
           if (ov.address) merged.address = String(ov.address);
           if (ov.openTime) merged.openTime = String(ov.openTime);
@@ -812,7 +817,9 @@
             merged.distance = Number(ov.distance);
           }
           merged.tags = normalizeTags(ov.tags, merged.tags);
-          merged.signature = normalizeArr(ov.signature, merged.signature);
+          merged.signature = ov.signature != null
+            ? PoiFields.signaturesForTypes(ov.signature, merged.type)
+            : PoiFields.signaturesForTypes(merged.signature, merged.type);
           result.push(merged);
         });
 
@@ -820,23 +827,25 @@
           if (seen[id]) return;
           var ov = overrides[id];
           if (!ov || typeof ov !== "object" || ov.enabled === false || !ov.name) return;
-          var poiType = ov.type ? String(ov.type) : "游玩";
+          var parsedTypes = PoiFields.types(ov.type);
+          var poiTypes = parsedTypes.length ? parsedTypes : ["游玩"];
+          var isScenicPoi = PoiFields.hasScenic(poiTypes);
           var poiRegion = ov.region ? String(ov.region) : "海安街道";
           var ovTicket = resolveOverrideTicket(ov);
           result.push({
             id: id,
             name: String(ov.name),
             region: poiRegion,
-            type: poiType,
-            subCategory: ov.subCategory ? String(ov.subCategory) : (poiType === "游玩" ? "特色景点" : ""),
+            type: poiTypes,
+            subCategory: isScenicPoi ? (ov.subCategory ? String(ov.subCategory) : "特色景点") : "",
             distance: (ov.distance !== undefined && ov.distance !== null && !isNaN(Number(ov.distance))) ? Number(ov.distance) : 3.5,
             thumb: ov.thumb ? String(ov.thumb) : "https://picsum.photos/id/1043/800/600",
             address: ov.address ? String(ov.address) : (poiRegion + "精选点位"),
             tags: normalizeTags(ov.tags, []),
             openTime: ov.openTime ? String(ov.openTime) : "08:30-17:30",
             phone: ov.phone ? String(ov.phone) : "",
-            ticket: ovTicket !== undefined ? ovTicket : (poiType === "游玩" ? "免费" : ""),
-            signature: normalizeArr(ov.signature, []),
+            ticket: ovTicket !== undefined ? ovTicket : (isScenicPoi ? "免费" : ""),
+            signature: PoiFields.signaturesForTypes(ov.signature, poiTypes),
             reviewSummary: ov.reviewSummary ? String(ov.reviewSummary) : (ov.desc ? String(ov.desc) : "")
           });
         });
@@ -883,7 +892,9 @@
           list = list.filter(function(item) { return item.region === state.region; });
         }
         if (state.type !== "全部") {
-          list = list.filter(function(item) { return item.subCategory === state.type; });
+          list = list.filter(function(item) {
+            return PoiFields.hasScenic(item.type) && item.subCategory === state.type;
+          });
         }
         if (state.sort === "按热度") {
           var daily = PoiTraffic.dailyStats(PoiTraffic.statsPeriod("week", new Date()).dates);
@@ -953,7 +964,8 @@
         }
 
         return list.map(function(item) {
-          var isScenic = item.type === "游玩";
+          var itemTypes = PoiFields.types(item.type);
+          var isScenic = PoiFields.hasScenic(itemTypes);
           var ratingHtml = item.rating == null
             ? '<span class="item-rating item-rating--empty">暂无评分</span>'
             : '<span class="item-rating"><i class="ri-star-fill"></i>' + Number(item.rating).toFixed(1) + '</span>';
@@ -966,13 +978,16 @@
               bodyExtra = '<div class="item-tags">' + featureTags.join("") + '</div>';
             }
           } else {
-            var sigText = (item.signature || []).slice(0, 2).join(" · ");
+            var sigGroup = PoiFields.signatureGroups(item.signature, itemTypes).find(function(g) { return g.items.length > 0; });
+            var sigText = sigGroup ? sigGroup.items.slice(0, 2).join(" · ") : "";
+            var sigPrefix = sigGroup ? (sigGroup.label + "：") : signaturePrefix(itemTypes[0]);
             bodyExtra =
-              (sigText ? '<div class="item-extra-line item-signature">' + escapeHtml(signaturePrefix(item.type)) + escapeHtml(sigText) + '</div>' : "") +
+              (sigText ? '<div class="item-extra-line item-signature">' + escapeHtml(sigPrefix) + escapeHtml(sigText) + '</div>' : "") +
               (item.reviewSummary ? '<div class="item-extra-line item-review">“' + escapeHtml(item.reviewSummary) + '”</div>' : "");
           }
           var detailType = isScenic ? "scenic" : "merchant";
           var targetPage = isScenic ? "../scenic-detail-390x844/index.html" : "../merchant-detail-390x844/index.html";
+          var sigPayload = JSON.stringify(PoiFields.signaturesForTypes(item.signature, itemTypes));
           var detailParams = "?type=" + detailType +
             "&id=" + encodeURIComponent(item.id) +
             "&name=" + encodeURIComponent(item.name) +
@@ -980,13 +995,13 @@
             "&distance=" + Number(item.distance).toFixed(1) +
             "&thumb=" + encodeURIComponent(item.thumb) +
             "&address=" + encodeURIComponent(item.address) +
-            "&bizType=" + encodeURIComponent(item.type) +
-            "&subCategory=" + encodeURIComponent(item.subCategory || "") +
+            "&bizType=" + encodeURIComponent(itemTypes.join("|")) +
+            "&subCategory=" + encodeURIComponent(isScenic ? (item.subCategory || "") : "") +
             "&tags=" + encodeURIComponent((item.tags || []).join("|")) +
             "&openTime=" + encodeURIComponent(item.openTime || "") +
             "&phone=" + encodeURIComponent(item.phone || "") +
             "&ticket=" + encodeURIComponent(item.ticket || "") +
-            "&signature=" + encodeURIComponent((item.signature || []).join("|")) +
+            "&signature=" + encodeURIComponent(sigPayload) +
             "&reviewSummary=" + encodeURIComponent(item.reviewSummary || "") +
             "&from=" + encodeURIComponent(location.href);
           return '<article class="item card" data-link="' + escapeHtml(targetPage + detailParams) + '">' +

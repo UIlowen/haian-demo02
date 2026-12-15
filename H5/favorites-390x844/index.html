@@ -469,8 +469,10 @@
         const base = BASE_POI_MAP[cid] || {};
         const ov = (overrides && overrides[cid]) || {};
         const payload = parsePayloadFromLink(item.link);
-        const isScenic = item.type === "scenic" || (ov.type || payload.bizType || base.type) === "游玩";
-        const bizType = ov.type || payload.bizType || item.bizType || base.type || (isScenic ? "游玩" : "");
+        const parsedBizTypes = PoiFields.types(ov.type || payload.bizType || item.bizType || base.type || (item.type === "scenic" ? "游玩" : ""));
+        const bizTypes = parsedBizTypes.length ? parsedBizTypes : (item.type === "scenic" ? ["游玩"] : []);
+        const isScenic = item.type === "scenic" || PoiFields.hasScenic(bizTypes);
+        const bizType = bizTypes[0] || (isScenic ? "游玩" : "");
         const distanceRaw = ov.distance ?? (item.distance || payload.distance || base.distance);
         const distanceVal = Number(distanceRaw);
         const distance = Number.isFinite(distanceVal) && distanceVal > 0 ? distanceVal : null;
@@ -478,9 +480,10 @@
         const tags = ov.tags != null
           ? PoiFields.tags(ov.tags)
           : (payload.tags ? PoiFields.tags(payload.tags) : PoiFields.tags(base.tags || []));
-        const signature = ov.signature != null
-          ? PoiFields.names(ov.signature)
-          : (payload.signature ? PoiFields.names(payload.signature) : PoiFields.names(item.signature || base.signature || []));
+        const rawSignature = ov.signature != null
+          ? ov.signature
+          : (payload.signature ? payload.signature : (item.signature || base.signature || []));
+        const signature = PoiFields.signaturesForTypes(rawSignature, bizTypes);
         const reviewSummary = ov.reviewSummary || payload.reviewSummary || item.reviewSummary || base.reviewSummary || "";
         return {
           id: item.id,
@@ -490,6 +493,7 @@
           link: item.link || "#",
           thumb: ov.thumb || getThumb(item),
           bizType,
+          bizTypes,
           distance,
           rating: item.rating,
           address,
@@ -525,9 +529,11 @@
                   .join("");
                 if (tagsHtml) bodyExtra = `<div class="item-tags">${tagsHtml}</div>`;
               } else {
-                const sigText = item.signature.slice(0, 2).join(" · ");
+                const sigGroup = PoiFields.signatureGroups(item.signature, item.bizTypes).find((g) => g.items.length > 0);
+                const sigText = sigGroup ? sigGroup.items.slice(0, 2).join(" · ") : "";
+                const sigPrefix = sigGroup ? `${sigGroup.label}：` : signaturePrefix(item.bizType);
                 bodyExtra =
-                  `${sigText ? `<div class="item-extra-line item-signature">${escapeHtml(signaturePrefix(item.bizType))}${escapeHtml(sigText)}</div>` : ""}` +
+                  `${sigText ? `<div class="item-extra-line item-signature">${escapeHtml(sigPrefix)}${escapeHtml(sigText)}</div>` : ""}` +
                   `${item.reviewSummary ? `<div class="item-extra-line item-review">“${escapeHtml(item.reviewSummary)}”</div>` : ""}`;
               }
               return `
