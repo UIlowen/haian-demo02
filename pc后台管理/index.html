@@ -382,7 +382,7 @@
                   <h3>经营信息</h3>
                   <div class="form-item">
                     <div class="poi-field-heading">
-                      <label for="poiTimeStart" id="poiTimeLabel">开放时间</label>
+                      <label for="poiTimeStart" id="poiTimeLabel">营业时间</label>
                       <label><input id="poiAllDay" type="checkbox" />全天开放</label>
                     </div>
                     <div class="poi-line poi-range">
@@ -1866,7 +1866,7 @@
         const normalizedType = normalizePoiType(type);
         const scenic = isScenicType(normalizedType);
         const label = PoiFields.labels[normalizedType] || "推荐体验";
-        document.getElementById("poiTimeLabel").textContent = scenic ? "开放时间" : "营业时间";
+        document.getElementById("poiTimeLabel").textContent = "营业时间";
         document.getElementById("poiPriceLabel").textContent = scenic ? "门票价格" : "参考价格";
         document.getElementById("poiSignatureLabel").textContent = label;
         const rows = signatureList.querySelectorAll("input");
@@ -2997,7 +2997,7 @@
         const auditType = after.type || before?.type;
         const rows = (compare ? changedPoiFields(before, after) : POI_AUDIT_FIELDS).map(([key, label]) => {
           if (key === "signature") label = PoiFields.labels[normalizePoiType(auditType)] || label;
-          if (key === "openTime" && auditType) label = isScenicType(auditType) ? "开放时间" : "营业时间";
+          if (key === "openTime" && auditType) label = "营业时间";
           if (key === "ticketPrice" && auditType) label = isScenicType(auditType) ? "门票价格" : "参考价格";
           return [key, label];
         });
