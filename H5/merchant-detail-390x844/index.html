@@ -1024,45 +1024,12 @@
                 <i class="ri-file-text-line"></i>
                 详情介绍
               </div>
-              <p class="detail-text">
-                海安花鼓宴·乡味餐厅是一家以海安本地特色菜为主打的餐饮商户，结合花鼓文化主题场景装修，为顾客提供具有地方特色的餐饮体验。餐厅主打里下河河鲜、本地时蔬和传统农家菜，招牌菜品包括红烧河豚、花鼓宴双人套餐、江海米酒炖鸡等。适合家庭聚餐、商务宴请和游客到店体验。餐厅环境雅致，设有多个包间，停车便利。
-              </p>
+              <p class="detail-text" id="detailDesc"></p>
             </article>
 
             <article class="card comments-card">
               <div class="comments-head"><div class="comments-title">评论</div><button class="write-comment-btn" id="writeCommentBtn" type="button">写评论</button></div>
-              <div class="comments-list" id="commentsList">
-                <article class="comment-item" data-comment-id="1">
-                  <div class="comment-head">
-                    <div class="comment-user">周女士</div>
-                    <div class="comment-time">2分钟前</div>
-                  </div>
-                  <div class="comment-stars">★★★★★<span class="star-num">5.0分</span></div>
-                  <div class="comment-text">菜品很新鲜，河鲜味道不错，服务也很热情。</div>
-                  <button class="comment-reply-btn" data-reply-to="1" data-reply-name="周女士" type="button">回复</button>
-                  <div class="official-reply" id="comment-replies-1">官方回复：感谢支持，晚市建议提前预约座位。</div>
-                </article>
-                <article class="comment-item" data-comment-id="2">
-                  <div class="comment-head">
-                    <div class="comment-user">李先生</div>
-                    <div class="comment-time">9分钟前</div>
-                  </div>
-                  <div class="comment-stars">★★★★★<span class="star-num">5.0分</span></div>
-                  <div class="comment-text">环境安静，适合家庭聚餐，停车也方便。</div>
-                  <button class="comment-reply-btn" data-reply-to="2" data-reply-name="李先生" type="button">回复</button>
-                  <div class="official-reply" id="comment-replies-2" style="display:none"></div>
-                </article>
-                <article class="comment-item" data-comment-id="3">
-                  <div class="comment-head">
-                    <div class="comment-user">孙女士</div>
-                    <div class="comment-time">26分钟前</div>
-                  </div>
-                  <div class="comment-stars">★★★★☆<span class="star-num">4.0分</span></div>
-                  <div class="comment-text">本地特色菜分量足，适合带外地朋友来体验。</div>
-                  <button class="comment-reply-btn" data-reply-to="3" data-reply-name="孙女士" type="button">回复</button>
-                  <div class="official-reply" id="comment-replies-3" style="display:none"></div>
-                </article>
-              </div>
+              <div class="comments-list" id="commentsList"></div>
               <button class="more-comments" id="moreCommentsBtn" type="button">查看更多评论（<span id="commentCountText">0</span>条）</button>
             </article>
 
@@ -1114,6 +1081,7 @@
 
     <script src="../../_shared/poi-fields.js"></script>
     <script src="../../_shared/poi-ratings.js"></script>
+    <script src="../../_shared/poi-data.js"></script>
     <script>
       function getBackUrl(defaultUrl) {
         const params = new URLSearchParams(location.search);
@@ -1154,6 +1122,7 @@
       const commentInput = document.getElementById("commentInput");
       const commentSendBtn = document.getElementById("commentSendBtn");
       const commentsList = document.getElementById("commentsList");
+      const detailDesc = document.getElementById("detailDesc");
       const replyHint = document.getElementById("replyHint");
       const replyTargetName = document.getElementById("replyTargetName");
       const replyCancelBtn = document.getElementById("replyCancelBtn");
@@ -1419,6 +1388,32 @@
         commentCountText.textContent = String(count);
       }
 
+      function renderSeedComments() {
+        if (!commentsList) return;
+        const ratingInfo = PoiRatings.get(currentPoiId);
+        const count = ratingInfo && Number.isFinite(ratingInfo.count) ? ratingInfo.count : 0;
+        if (!window.PoiData || count <= 0) {
+          commentsList.replaceChildren();
+          return;
+        }
+        const poi = PoiData.getEffectivePoi(currentPoiId) || PoiData.getSeed(currentPoiId) || {};
+        const comments = PoiData.getSeedComments(currentPoiId, poi);
+        commentsList.innerHTML = comments.map((comment) => {
+          const stars = Math.max(1, Math.min(5, Number(comment.stars) || 5));
+          const starsHtml = renderStarsText(stars);
+          return `<article class="comment-item" data-comment-id="${comment.id}">
+            <div class="comment-head">
+              <div class="comment-user">${escapeHtml(comment.user)}</div>
+              <div class="comment-time">${escapeHtml(comment.time)}</div>
+            </div>
+            <div class="comment-stars">${starsHtml}</div>
+            <div class="comment-text">${escapeHtml(comment.text)}</div>
+            <button class="comment-reply-btn" data-reply-to="${comment.id}" data-reply-name="${escapeHtml(comment.user)}" type="button">回复</button>
+            <div class="official-reply" id="comment-replies-${comment.id}"${comment.reply ? "" : ' style="display:none"'}>${comment.reply ? escapeHtml(comment.reply) : ""}</div>
+          </article>`;
+        }).join("");
+      }
+
       function publishComment() {
         const text = (commentInput.value || "").trim();
         if (!text) {
@@ -1514,7 +1509,8 @@
           openTime: params.get("openTime") || "",
           phone: params.get("phone") || "",
           ticket: params.get("ticket") || params.get("ticketPrice") || "",
-          signature: params.get("signature") || ""
+          signature: params.get("signature") || "",
+          desc: params.get("desc") || ""
         };
       }
 
@@ -1539,7 +1535,8 @@
         if (payload.id) {
           merchantMeta.id = payload.id;
         }
-        const basePoi = hasId ? (BASE_POI_MAP[poiId] || null) : BASE_POI_MAP.m1;
+        const sharedPoi = window.PoiData ? PoiData.getEffectivePoi(poiId) : null;
+        const basePoi = hasId ? (BASE_POI_MAP[poiId] || sharedPoi || (window.PoiData ? PoiData.getSeed(poiId) : null)) : BASE_POI_MAP.m1;
         const overrides = loadPoiOverrides();
         const ov = overrides[poiId] || overrides[merchantMeta.id] || {};
 
@@ -1645,11 +1642,22 @@
           `).join("");
         }
 
+        const seedDesc = (sharedPoi && sharedPoi.desc)
+          || (window.PoiData ? (PoiData.getSeed(poiId) || {}).desc : "")
+          || (basePoi && basePoi.desc)
+          || "";
+        const hasOverrideDesc = Object.prototype.hasOwnProperty.call(ov, "desc") && ov.desc != null;
+        const finalDesc = (hasOverrideDesc
+          ? String(ov.desc)
+          : (String(payload.desc || "").trim() || String(seedDesc).trim())
+        ).trim() || `${finalName}位于${finalRegion}，是海安美丽乡村${finalBizTypeText}特色点位。`;
+        if (detailDesc) detailDesc.textContent = finalDesc;
+
         const finalThumb = ov.thumb || payload.thumb || (basePoi && basePoi.thumb) || "";
         if (finalThumb) {
           merchantHeroImage.src = finalThumb;
         }
-        if (!basePoi) commentsList.replaceChildren();
+        renderSeedComments();
         renderRating();
       }
 

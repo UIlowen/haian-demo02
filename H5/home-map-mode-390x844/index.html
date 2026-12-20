@@ -1053,6 +1053,9 @@
       </div>
     </div>
 
+    <script src="../../_shared/poi-fields.js"></script>
+    <script src="../../_shared/poi-ratings.js"></script>
+    <script src="../../_shared/poi-data.js"></script>
     <script src="../../_shared/feedback.js"></script>
     <script>
       const MAP_BASE_URL = "http://61.147.209.131:8081/hany/#/mapIndex";
@@ -1068,27 +1071,10 @@
         return `${MAP_BASE_URL}?${query.toString()}`;
       }
 
-      /* ── POI 数据（景点 + 商户统一列表，与列表模式、搜索中心一致） ── */
-      const allPOIs = [
-        { id: "s1", name: "里下河稻梦田园", region: "曲塘镇", type: "scenic", address: "曲塘镇稻梦路18号", lat: 32.5742, lng: 120.3641, tags: ["亲子游", "田园慢行"], link: "../scenic-detail-390x844/index.html" },
-        { id: "s2", name: "老坝港水乡栈道", region: "老坝港镇", type: "scenic", address: "老坝港滨湖路5号", lat: 32.5280, lng: 120.5210, tags: ["水乡风光", "摄影点"], link: "../scenic-detail-390x844/index.html" },
-        { id: "s3", name: "古盐运文化遗址园", region: "雅周镇", type: "scenic", address: "雅周镇盐运路12号", lat: 32.5100, lng: 120.4200, tags: ["红色旅游", "研学"], link: "../scenic-detail-390x844/index.html" },
-        { id: "s4", name: "墩头湿地观鸟带", region: "墩头镇", type: "scenic", address: "墩头镇观鸟路6号", lat: 32.5900, lng: 120.4100, tags: ["观鸟季", "日落点"], link: "../scenic-detail-390x844/index.html" },
-        { id: "s5", name: "白甸荷塘慢行线", region: "白甸镇", type: "scenic", address: "白甸镇荷塘路9号", lat: 32.5800, lng: 120.3500, tags: ["夏季赏荷", "骑行友好"], link: "../scenic-detail-390x844/index.html" },
-        { id: "s6", name: "南莫古街记忆馆", region: "南莫镇", type: "scenic", address: "南莫镇古街1号", lat: 32.5350, lng: 120.4900, tags: ["老街漫游", "民俗展陈"], link: "../scenic-detail-390x844/index.html" },
-        { id: "s7", name: "海安滨河夜游线", region: "海安街道", type: "scenic", address: "海安街道滨河路1号", lat: 32.5500, lng: 120.4700, tags: ["夜景灯带", "轻徒步"], link: "../scenic-detail-390x844/index.html" },
-        { id: "s8", name: "曲塘农耕体验园", region: "曲塘镇", type: "scenic", address: "曲塘镇农园路22号", lat: 32.5650, lng: 120.3700, tags: ["农事体验", "研学团"], link: "../scenic-detail-390x844/index.html" },
-        { id: "m1", name: "海安花鼓宴·乡味餐厅", region: "海安街道", type: "merchant", address: "凤山路66号", lat: 32.5402, lng: 120.4433, tags: ["花鼓主题", "本地名菜"], link: "../merchant-detail-390x844/index.html" },
-        { id: "m2", name: "江海米酒文创铺", region: "曲塘镇", type: "merchant", address: "曲塘镇米酒街3号", lat: 32.5700, lng: 120.3800, tags: ["伴手礼", "非遗文创"], link: "../merchant-detail-390x844/index.html" },
-        { id: "m3", name: "水岸民宿·泊心里", region: "老坝港镇", type: "merchant", address: "老坝港镇水岸路8号", lat: 32.5200, lng: 120.5100, tags: ["临水夜景", "周末度假"], link: "../merchant-detail-390x844/index.html" },
-        { id: "m4", name: "曲塘早茶社", region: "曲塘镇", type: "merchant", address: "曲塘镇茶社巷5号", lat: 32.5550, lng: 120.3850, tags: ["早茶点心", "本地口味"], link: "../merchant-detail-390x844/index.html" },
-        { id: "m5", name: "里下河稻香铺", region: "白甸镇", type: "merchant", address: "白甸镇稻香路11号", lat: 32.5750, lng: 120.3600, tags: ["新米礼盒", "地方农产"], link: "../merchant-detail-390x844/index.html" },
-        { id: "m6", name: "花鼓水巷客栈", region: "雅周镇", type: "merchant", address: "雅周镇水巷路7号", lat: 32.5150, lng: 120.4250, tags: ["水岸房型", "家庭房"], link: "../merchant-detail-390x844/index.html" },
-        { id: "m7", name: "海味轻食厨房", region: "海安街道", type: "merchant", address: "海安街道青年路12号", lat: 32.5450, lng: 120.4680, tags: ["轻食套餐", "到店自提"], link: "../merchant-detail-390x844/index.html" },
-        { id: "m8", name: "南莫里巷民宿", region: "南莫镇", type: "merchant", address: "南莫镇里巷2号", lat: 32.5300, lng: 120.4850, tags: ["庭院风格", "安静休憩"], link: "../merchant-detail-390x844/index.html" },
-        { id: "m9", name: "老坝港湿地游船", region: "老坝港镇", type: "merchant", address: "老坝港镇湿地码头", lat: 32.5250, lng: 120.5150, tags: ["湿地游船", "水乡风光"], link: "../merchant-detail-390x844/index.html" },
-        { id: "m10", name: "曲塘农趣采摘园", region: "曲塘镇", type: "merchant", address: "曲塘镇采摘路15号", lat: 32.5600, lng: 120.3750, tags: ["果蔬采摘", "亲子体验"], link: "../merchant-detail-390x844/index.html" }
-      ];
+      /* ── POI 数据：与列表模式、搜索中心共用 _shared/poi-data.js（种子 + overrides 合并） ── */
+      function getAllPOIs() {
+        return PoiData.getMapPois("../home-map-mode-390x844/index.html");
+      }
 
       const state = {
         modeIcon: "list",
@@ -1117,6 +1103,16 @@
         return String(v || "").trim().toLowerCase().replace(/\s+/g, "");
       }
 
+      function escapeHtml(v) {
+        return String(v ?? "").replace(/[&<>"']/g, (ch) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[ch]));
+      }
+
       function fuzzyMatch(query, text) {
         const q = normalize(query);
         const t = normalize(text);
@@ -1132,7 +1128,7 @@
 
       function searchPOIs(keyword) {
         if (!keyword) return [];
-        return allPOIs.filter((p) => {
+        return getAllPOIs().filter((p) => {
           const text = `${p.name} ${p.region} ${p.address} ${p.tags.join(" ")}`;
           return fuzzyMatch(keyword, text);
         });
@@ -1266,7 +1262,7 @@
           <div class="route-input-row">
             <span class="route-dot dest"></span>
             <div class="route-field-wrap">
-              <input class="route-field" id="destInput" placeholder="请输入商户或景点名称" value="${state.routeKeyword}" />
+              <input class="route-field" id="destInput" placeholder="请输入商户或景点名称" value="${escapeHtml(state.routeKeyword)}" />
               <button class="route-field-clear${state.routeKeyword ? ' show' : ''}" id="destClear" data-action="clear-route-search" type="button">×</button>
             </div>
           </div>
@@ -1295,12 +1291,12 @@
                 const dist = state.userLocation ? haversineKm(state.userLocation.lat, state.userLocation.lng, p.lat, p.lng) : null;
                 const sel = state.routeSelected && state.routeSelected.id === p.id;
                 return `
-                  <div class="route-result-item${sel ? ' selected' : ''}" data-action="route-select" data-id="${p.id}">
+                  <div class="route-result-item${sel ? ' selected' : ''}" data-action="route-select" data-id="${escapeHtml(p.id)}">
                     <div class="route-result-info">
-                      <div class="route-result-name">${p.name}</div>
+                      <div class="route-result-name">${escapeHtml(p.name)}</div>
                       <div class="route-result-addr">
                         <i class="ri-map-pin-2-line"></i>
-                        ${p.address}
+                        ${escapeHtml(p.address)}
                       </div>
                     </div>
                     <div class="route-result-dist">${dist !== null ? dist.toFixed(1) + 'km' : '--'}</div>
@@ -1375,7 +1371,7 @@
         }
 
         if (action === "route-select") {
-          const poi = allPOIs.find((p) => p.id === target.dataset.id);
+          const poi = getAllPOIs().find((p) => p.id === target.dataset.id);
           if (poi) {
             state.routeSelected = poi;
             state.routeKeyword = poi.name;
