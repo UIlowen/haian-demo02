@@ -1240,7 +1240,7 @@
           <div class="route-input-row">
             <span class="route-dot origin"></span>
             ${state.routeManualOrigin ? `
-              <input class="route-field" id="originInput" placeholder="请输入起点" value="${state.routeOriginText}" />
+              <input class="route-field" id="originInput" placeholder="请输入起点" value="${escapeHtml(state.routeOriginText)}" />
             ` : `
               <div class="route-field-wrap route-origin-wrap">
                 <input class="route-field" value="${state.routeLocateFailed ? " " : originLabel}" readonly style="color:${originColor};font-weight:700" />
@@ -1413,10 +1413,14 @@
             originName = originInput ? originInput.value.trim() || "自定义起点" : state.routeOriginText || "自定义起点";
             originLat = state.userLocation ? state.userLocation.lat : 32.5660;
             originLng = state.userLocation ? state.userLocation.lng : 120.4680;
-          } else {
+          } else if (state.userLocation) {
             originLat = state.userLocation.lat;
             originLng = state.userLocation.lng;
             originName = "我的位置";
+          } else {
+            originLat = 32.5660;
+            originLng = 120.4680;
+            originName = "海安";
           }
 
           const d = state.routeSelected;

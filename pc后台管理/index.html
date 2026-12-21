@@ -1510,7 +1510,7 @@
 
         const userItem = document.createElement("div");
         userItem.className = "thread-item user";
-        userItem.innerHTML = `<div class="thread-meta">${item.user} · 游客留言</div><div class="thread-content">${item.text}</div>`;
+        userItem.innerHTML = `<div class="thread-meta">${escapeHtml(item.user)} · 游客留言</div><div class="thread-content">${escapeHtml(item.text)}</div>`;
         thread.appendChild(userItem);
 
         replies.forEach((line, idx) => {
@@ -1518,7 +1518,7 @@
           official.className = "thread-item official";
           official.innerHTML =
             `<div class="thread-meta">官方回复</div>` +
-            `<div class="thread-content">${line}</div>` +
+            `<div class="thread-content">${escapeHtml(line)}</div>` +
             `<button class="thread-delete-btn" data-reply-index="${idx}">删除回复</button>`;
           thread.appendChild(official);
         });
